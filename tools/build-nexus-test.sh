@@ -12,11 +12,20 @@ if [ ! -f local.properties ]; then
     echo "Android SDK not found: set ANDROID_HOME or ANDROID_SDK_ROOT" >&2
     exit 1
   fi
-  printf 'sdk.dir=%s\nPOSTHOG_API_KEY=\nPOSTHOG_HOST=https://us.i.posthog.com\nSTEAMGRIDDB_API_KEY=\nCLOUD_PROJECT_NUMBER=\n' "$sdk_root" > local.properties
+  # Do not put empty service keys here: the Secrets plugin overrides
+  # explicit BuildConfig fields with invalid bare Java expressions.
+  printf 'sdk.dir=%s\n' "$sdk_root" > local.properties
 fi
 if [ ! -f "$HOME/.android/debug.keystore" ]; then
   keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
+# Fail early if the generated Java config is invalid, before compiling Kotlin.
+bash ./gradlew --no-daemon --stacktrace :app:generateLegacyDebugBuildConfig
+config_file=app/build/generated/source/buildConfig/legacy/debug/app/gamenative/BuildConfig.java
+test -s "$config_file"
+config_check_dir="$(mktemp -d)"
+trap 'rm -rf "$config_check_dir"' EXIT
+javac -proc:none -d "$config_check_dir" "$config_file"
 bash ./gradlew --no-daemon --stacktrace :app:bundleLegacyDebug
 java -Xmx3g -jar tools/bundletool-all-1.17.2.jar build-apks \
   --bundle=app/build/outputs/bundle/legacyDebug/app-legacy-debug.aab \
