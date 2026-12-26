@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SnippetFolder
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -239,11 +241,22 @@ fun WorkshopManagerDialog(
                             color = Color.White
                         )
                         Text(
-                            text = "Workshop Mods",
+                            text = stringResource(R.string.nexus_mod_manager),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.9f)
                         )
                     }
+                }
+
+                if (gameId == 250900) {
+                    Text(
+                        text = stringResource(R.string.nexus_isaac_mod_note),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PluviaTheme.colors.accentCyan,
+                    )
                 }
 
                 // Search bar
@@ -254,12 +267,12 @@ fun WorkshopManagerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
-                        placeholder = { Text("Search mods...") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                        placeholder = { Text(stringResource(R.string.nexus_mod_search)) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nexus_mod_search_description)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear search")
+                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.nexus_mod_search_clear))
                                 }
                             }
                         },
@@ -463,6 +476,10 @@ fun WorkshopManagerDialog(
                                     trailingContent = {
                                         Checkbox(
                                             checked = checked,
+                                            colors = CheckboxDefaults.colors(
+                                                checkedColor = Color(0xFFFFBF47),
+                                                checkmarkColor = Color(0xFF151411),
+                                            ),
                                             onCheckedChange = { isChecked ->
                                                 selectedIds[item.publishedFileId] = isChecked
                                             }
@@ -503,7 +520,7 @@ fun WorkshopManagerDialog(
                         }
                         Text(
                             modifier = Modifier.weight(0.5f),
-                            text = "$selectedCount of ${workshopItems.size} mods selected$sizeText",
+                            text = stringResource(R.string.nexus_mod_count, selectedCount, workshopItems.size, sizeText),
                             color = Color.White.copy(alpha = 0.7f),
                         )
                         RingButton(
@@ -514,7 +531,7 @@ fun WorkshopManagerDialog(
                                 onSave(enabledIds)
                             }
                         ) {
-                            Text("Save")
+                            Text(stringResource(R.string.nexus_mod_save))
                         }
                     }
                 }
