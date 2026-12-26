@@ -22,3 +22,13 @@ First build, verify APK signature and checksum, then install on a test device an
 - Isolated application identity after auditing package-dependent integrations.
 - Own UI and icons, independent performance profiles, thermal monitoring and controller configuration.
 - Regression tests and documented compatibility matrix.
+
+## Isaac Afterbirth+ validation (Steam app 250900)
+The Workshop dialog reuses GameNative's subscription query, selection, download and folder picker. It is not a new mod compatibility solver.
+1. Confirm the Steam account owns Rebirth and Afterbirth+ (and required DLC); select the intended DLCs using the existing DLC manager.
+2. Back up saves, then launch the unmodded game and confirm controls and local execution.
+3. Open NEXUS Mod Manager, select one Afterbirth+-compatible Workshop subscription and apply. Check download completion and the in-game Mods menu.
+4. If missing, inspect the Wine Documents/My Games/Binding of Isaac Afterbirth+ Mods directory; use the existing folder picker only after confirming the actual game path. Newer expansions may use different directories.
+5. Add remaining mods incrementally; log crash, startup, save and frame-rate behavior. No guarantee of compatibility with mods requiring Repentance or external dependencies.
+6. Verify persistence and offline startup where the game allows it. Test at native or reduced resolution, targeting 60 FPS but recording measured results only.
+Reference: https://wofsauge.github.io/IsaacDocs/abp/tutorials/faq.html
