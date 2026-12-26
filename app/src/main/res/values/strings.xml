@@ -2673,7 +2673,7 @@
     <string name="diagnostics_share_title">Share diagnostics log</string>
     <string name="diagnostics_share_none">No diagnostics log yet. Use \"Diagnostic Run\" first.</string>
     <string name="option_manage_dlc">Manage DLC</string>
-    <string name="option_manage_workshop">Manage Workshop</string>
+    <string name="option_manage_workshop">NEXUS Mod Manager</string>
     <string name="option_import_files">Import Files</string>
     <string name="option_export_files">Export Files</string>
     <string name="container_files_up">Up</string>
@@ -3791,4 +3791,11 @@
     <string name="first_game_more_body">Other games in your library that also run well on this device: %1$d</string>
     <string name="first_game_more_show">Show them</string>
     <string name="first_game_more_dismiss">Not now</string>
+    <string name="nexus_mod_manager">NEXUS Mod Manager · Steam Workshop</string>
+    <string name="nexus_mod_search">Search subscribed mods</string>
+    <string name="nexus_mod_search_description">Search mods</string>
+    <string name="nexus_mod_search_clear">Clear search</string>
+    <string name="nexus_mod_save">Apply selection</string>
+    <string name="nexus_mod_count">%1$d of %2$d mods selected%3$s</string>
+    <string name="nexus_isaac_mod_note">For Afterbirth+, select only compatible mods. If they are missing in-game, check the mod folder in the Wine container (Documents/My Games/Binding of Isaac Afterbirth+ Mods). Back up saves before changing mods.</string>
 </resources>
