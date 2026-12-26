@@ -4,10 +4,20 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
 mkdir -p "$HOME/.android" dist
+# The upstream Secrets Gradle plugin requires a local.properties file.
+# Preserve developer configuration; CI creates only non-secret defaults.
+if [ ! -f local.properties ]; then
+  sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+  if [ -z "$sdk_root" ] || [ ! -d "$sdk_root" ]; then
+    echo "Android SDK not found: set ANDROID_HOME or ANDROID_SDK_ROOT" >&2
+    exit 1
+  fi
+  printf 'sdk.dir=%s\nPOSTHOG_API_KEY=\nPOSTHOG_HOST=https://us.i.posthog.com\nSTEAMGRIDDB_API_KEY=\nCLOUD_PROJECT_NUMBER=\n' "$sdk_root" > local.properties
+fi
 if [ ! -f "$HOME/.android/debug.keystore" ]; then
   keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
-bash ./gradlew --no-daemon :app:bundleLegacyDebug
+bash ./gradlew --no-daemon --stacktrace :app:bundleLegacyDebug
 java -Xmx3g -jar tools/bundletool-all-1.17.2.jar build-apks \
   --bundle=app/build/outputs/bundle/legacyDebug/app-legacy-debug.aab \
   --output=dist/nexus-test.apks --overwrite --mode=universal \
