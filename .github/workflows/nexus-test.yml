@@ -1,0 +1,55 @@
+name: NEXUS test APK
+on:
+  push:
+    branches: [nexus-dev]
+    paths:
+      - 'app/**'
+      - 'tools/build-nexus-test.sh'
+      - '.github/workflows/nexus-test.yml'
+      - 'gradle/**'
+      - 'ubuntufs/**'
+      - '*.gradle.kts'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;27.3.13750724" "cmake;3.22.1" "build-tools;34.0.0"
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /mnt/nexus.swap
+          sudo chmod 600 /mnt/nexus.swap
+          sudo mkswap /mnt/nexus.swap
+          sudo swapon /mnt/nexus.swap
+      - name: Build universal test APK
+        run: bash tools/build-nexus-test.sh
+      - name: Verify APK
+        run: |
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/nexus-gaming-test.apk
+          sha256sum -c dist/nexus-gaming-test.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-gaming-test
+          path: |
+            dist/nexus-gaming-test.apk
+            dist/nexus-gaming-test.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
