@@ -2287,7 +2287,7 @@
     <string name="option_fetch_game_images">Obtener imágenes del juego</string>
     <string name="option_test_graphics">Probar gráficos</string>
     <string name="option_manage_dlc">Gestionar DLC</string>
-    <string name="option_manage_workshop">Gestionar Workshop</string>
+    <string name="option_manage_workshop">NEXUS Mod Manager</string>
     <!-- HLTB (How Long To Beat) -->
     <string name="hltb_main_story">Historia principal</string>
     <string name="hltb_main_plus_extras">Principal + Extras</string>
@@ -3663,4 +3663,11 @@
     <string name="first_game_more_body">Otros juegos de tu biblioteca que también funcionan bien en este dispositivo: %1$d</string>
     <string name="first_game_more_show">Mostrarlos</string>
     <string name="first_game_more_dismiss">Ahora no</string>
+    <string name="nexus_mod_manager">NEXUS Mod Manager · Steam Workshop</string>
+    <string name="nexus_mod_search">Buscar mods suscritos</string>
+    <string name="nexus_mod_search_description">Buscar mods</string>
+    <string name="nexus_mod_search_clear">Limpiar búsqueda</string>
+    <string name="nexus_mod_save">Aplicar selección</string>
+    <string name="nexus_mod_count">%1$d de %2$d mods seleccionados%3$s</string>
+    <string name="nexus_isaac_mod_note">Para Afterbirth+, selecciona solo mods compatibles. Si no aparecen en el juego, revisa la carpeta de mods del contenedor Wine (Documents/My Games/Binding of Isaac Afterbirth+ Mods). Respalda tus partidas antes de cambiar mods.</string>
 </resources>
