@@ -164,6 +164,15 @@ private fun SettingsScreenContent(
                     SettingsGroupEmulation()
                 }
 
+                // Performance section
+                SettingsSection(
+                    title = stringResource(R.string.settings_performance_title),
+                    icon = Icons.Default.Speed,
+                    iconTint = PluviaTheme.colors.accentWarning,
+                ) {
+                    SettingsGroupPerformance()
+                }
+
                 SettingsSection(
                     title = stringResource(R.string.gamenative_account_title),
                     icon = Icons.Default.AccountCircle,
@@ -179,15 +188,6 @@ private fun SettingsScreenContent(
                     iconTint = PluviaTheme.colors.accentCyan,
                 ) {
                     SettingsGroupAccounts()
-                }
-
-                // Performance section
-                SettingsSection(
-                    title = stringResource(R.string.settings_performance_title),
-                    icon = Icons.Default.Speed,
-                    iconTint = PluviaTheme.colors.accentWarning,
-                ) {
-                    SettingsGroupPerformance()
                 }
 
                 // Interface section
