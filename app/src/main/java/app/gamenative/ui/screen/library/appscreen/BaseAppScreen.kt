@@ -2084,8 +2084,9 @@ abstract class BaseAppScreen {
         var showReadiness by remember { mutableStateOf(false) }
         var showInputChoice by remember(appId) { mutableStateOf(false) }
         var applyingInputChoice by remember(appId) { mutableStateOf(false) }
+        val isHtml5Launch = Html5Routing.rememberIsHtml5App(context, appId)
         fun continueGameLaunch() {
-            if (isInstalledState && !isDownloadingState && !isHtml5) {
+            if (isInstalledState && !isDownloadingState && !isHtml5Launch) {
                 showInputChoice = true
             } else {
                 onDownloadInstallClick(context, libraryItem, onClickPlay)
