@@ -40,7 +40,7 @@ export function createCommandRuntime({ pool, createClient, supabaseUrl, publisha
     ownerAccountId,
     issuer: url.origin + '/auth/v1',
   });
-  return createCommandGateway({ command: createCommandCenter({
+  return createCommandGateway({ identity:{projectUrl:url.origin,publishableKey}, command: createCommandCenter({
     auth, repository: createCommandRepository(pool), ownerAccountId,
     rateLimit: createCommandRateLimiter(pool),
   }) });

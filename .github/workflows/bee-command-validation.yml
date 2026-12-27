@@ -39,6 +39,8 @@ jobs:
           npm audit --audit-level=high
       - name: Verify actual runtime imports
         run: node --input-type=module -e 'import {createClient} from "@supabase/supabase-js";import {Pool} from "pg";import {transform} from "esbuild";if(typeof createClient!=="function"||typeof Pool!=="function")throw Error("missing runtime");await transform("const x=1",{loader:"js"});'
+      - name: Bundle official browser SDK
+        run: node build-command-sdk.mjs
       - name: Check production entry point syntax
         run: node --check command-live.mjs
       - uses: actions/upload-artifact@v4
