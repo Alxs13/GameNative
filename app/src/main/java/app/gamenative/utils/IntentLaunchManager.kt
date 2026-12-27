@@ -35,75 +35,43 @@ object IntentLaunchManager {
         val execArgs: String? = null,
     )
 
+    /** Only a game identity may cross the exported activity boundary. */
     fun parseLaunchIntent(intent: Intent, context: Context): LaunchRequest? {
-        Timber.d("[IntentLaunchManager]: Parsing intent: action=${intent.action}")
-
-        if (intent.action != ACTION_LAUNCH_GAME && intent.action != ACTION_VIEW) {
-            Timber.d("[IntentLaunchManager]: Intent action '${intent.action}' doesn't match expected action '$ACTION_LAUNCH_GAME' or '$ACTION_VIEW'")
-            return null
-        }
         val gameId: Int
-        val gameSource: String?
-        val containerConfig: ContainerData?
-        val exe: String?
-        val execArgs: String?
-
-        if (intent.action == ACTION_VIEW) {
-            val data = intent.data
-            if (data?.scheme != URI_SCHEME || data.host != URI_HOST) {
-                Timber.d("[IntentLaunchManager]: URI '${intent.dataString}' doesn't match expected URI '$URI_SCHEME://$URI_HOST'")
-                return null
-            }
-            gameId = data.getQueryParameter("appid")?.toIntOrNull() ?: -1
-            gameSource = data.getQueryParameter("gamesource")?.uppercase(java.util.Locale.ROOT)
-            exe = data.getQueryParameter("exe")
-            execArgs = data.getQueryParameter("exec_args")
-            containerConfig = null
-        } else {
-            exe = intent.getStringExtra(EXTRA_EXE)
-            Timber.d("[IntentLaunchManager]: Extracted exe: $exe from intent extras")
-            execArgs = intent.getStringExtra(EXTRA_EXEC_ARGS)?.replace("\\\"", "\"")
-            Timber.d("[IntentLaunchManager]: Extracted exec_args: $execArgs from intent extras")
-            gameId = intent.getIntExtra(EXTRA_APP_ID, -1)
-            Timber.d("[IntentLaunchManager]: Extracted app_id: $gameId from intent extras")
-            gameSource = intent.getStringExtra(EXTRA_GAME_SOURCE)?.uppercase(java.util.Locale.ROOT)
-                ?.takeIf { source -> GameSource.entries.any { it.name == source } }
-                ?: GameSource.STEAM.name
-            containerConfig = intent.getStringExtra(EXTRA_CONTAINER_CONFIG)?.let { json ->
-                try {
-                    parseContainerConfig(json)
-                } catch (e: Exception) {
-                    Timber.e(e, "[IntentLaunchManager]: Failed to parse container configuration JSON")
-                    null
+        val rawSource: String?
+        try {
+            when (intent.action) {
+                ACTION_VIEW -> {
+                    val data = intent.data ?: return null
+                    if (!data.isHierarchical ||
+                        !app.gamenative.security.NexusExternalLaunchPolicy.validLink(
+                            data.scheme, data.host, data.port, data.path, data.userInfo, data.fragment,
+                            intent.dataString?.length ?: 0,
+                        ) || !app.gamenative.security.NexusExternalLaunchPolicy.queryAllowed(data.queryParameterNames) ||
+                        !app.gamenative.security.NexusExternalLaunchPolicy.extrasAllowed(intent.extras?.keySet().orEmpty()) ||
+                        data.queryParameterNames.any { data.getQueryParameters(it).size != 1 }) return null
+                    gameId = data.getQueryParameter("appid")?.toIntOrNull() ?: return null
+                    rawSource = data.getQueryParameter("gamesource")
                 }
+                ACTION_LAUNCH_GAME -> {
+                    if (intent.data != null ||
+                        !app.gamenative.security.NexusExternalLaunchPolicy.extrasAllowed(intent.extras?.keySet().orEmpty())) return null
+                    gameId = intent.getIntExtra(EXTRA_APP_ID, -1)
+                    rawSource = intent.getStringExtra(EXTRA_GAME_SOURCE)
+                }
+                else -> return null
             }
-        }
-
-        if (!exe.isNullOrEmpty()) {
-            val container = ContainerManager(context).containers.find {
-                it.executablePath.equals(exe, ignoreCase = true)
-            }
-            if (container != null) {
-                Timber.d("[IntentLaunchManager]: Found container for exe: ${container.id}")
-                return LaunchRequest(container.id, containerConfig, execArgs)
-            }
-        }
-
-        if (gameId <= 0) {
-            Timber.w("[IntentLaunchManager]: Invalid or missing app_id in launch intent: $gameId")
+            if (gameId <= 0) return null
+            val source = app.gamenative.security.NexusExternalLaunchPolicy.source(
+                rawSource, GameSource.entries.map { it.name }.toSet(), GameSource.STEAM.name,
+            ) ?: return null
+            // Do not accept external exe paths, arguments, environment variables,
+            // drive mappings or container JSON. Configure these inside the app.
+            return LaunchRequest("${source}_$gameId")
+        } catch (_: Exception) {
+            Timber.w("[IntentLaunchManager]: Invalid external launch request")
             return null
         }
-
-        val isValidGameSource = GameSource.entries.any { it.name == gameSource }
-        if (!isValidGameSource) {
-            Timber.w("[IntentLaunchManager]: Invalid or missing game source in launch intent: $gameSource")
-            return null
-        }
-
-        val appId = "${gameSource}_$gameId"
-        Timber.d("[IntentLaunchManager]: Converted to appId: $appId")
-
-        return LaunchRequest(appId, containerConfig, execArgs)
     }
 
     fun applyTemporaryConfigOverride(context: Context, appId: String, configOverride: ContainerData) {

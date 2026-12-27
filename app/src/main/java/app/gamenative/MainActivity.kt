@@ -414,7 +414,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        Timber.d("[IntentLaunch]: handleLaunchIntent called with action=${intent.action}, isNewIntent=$isNewIntent")
+        Timber.d("[IntentLaunch]: Handling external launch request")
         try {
             val launchRequest = IntentLaunchManager.parseLaunchIntent(intent, applicationContext)
             if (launchRequest != null) {
@@ -443,7 +443,7 @@ class MainActivity : ComponentActivity() {
                 SnackbarManager.show(getString(R.string.intent_launch_failed))
             }
         } catch (e: Exception) {
-            Timber.e(e, "[IntentLaunch]: Failed to handle launch intent")
+            Timber.w("[IntentLaunch]: Failed to handle launch intent (%s)", e.javaClass.simpleName)
         }
     }
 
