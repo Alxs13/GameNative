@@ -16,9 +16,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
+import app.gamenative.utils.NexusPerformanceAdvice
 import kotlinx.coroutines.delay
 
-private data class DeviceHealth(val battery: Int?, val ram: Long?, val thermal: Int?, val lowMemory: Boolean)
+private data class DeviceHealth(val battery: Int?, val ram: Long?, val thermal: Int?, val lowMemory: Boolean, val powerSave: Boolean)
 
 private fun readDeviceHealth(context: Context): DeviceHealth {
     val battery = runCatching {
@@ -31,7 +32,8 @@ private fun readDeviceHealth(context: Context): DeviceHealth {
     val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) runCatching {
         context.getSystemService(PowerManager::class.java)?.currentThermalStatus
     }.getOrNull() else null
-    return DeviceHealth(battery, memory?.availMem, thermal, memory?.lowMemory == true)
+    val powerSave = runCatching { context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }.getOrDefault(false)
+    return DeviceHealth(battery, memory?.availMem, thermal, memory?.lowMemory == true, powerSave)
 }
 
 @Composable
@@ -62,6 +64,19 @@ fun NexusDeviceHealthCard() {
             Text(stringResource(R.string.nexus_health_thermal, stringResource(thermalLabel)), color = if ((data?.thermal ?: 0) >= 3) colors.error else colors.onSurface)
             if (data?.lowMemory == true || (data?.thermal ?: 0) >= 3) {
                 Text(stringResource(R.string.nexus_health_warning), color = colors.error, style = MaterialTheme.typography.bodySmall)
+            }
+            data?.let { sample ->
+                val advice = NexusPerformanceAdvice.recommend(sample.battery, sample.thermal, sample.lowMemory, sample.powerSave)
+                val message = when (advice) {
+                    NexusPerformanceAdvice.Advice.COOL_DOWN -> R.string.nexus_advice_cool
+                    NexusPerformanceAdvice.Advice.REDUCE_MEMORY -> R.string.nexus_advice_memory
+                    NexusPerformanceAdvice.Advice.SAVE_BATTERY -> R.string.nexus_advice_eco
+                    NexusPerformanceAdvice.Advice.BALANCED -> R.string.nexus_advice_balanced
+                    NexusPerformanceAdvice.Advice.UNAVAILABLE -> R.string.nexus_advice_unknown
+                }
+                HorizontalDivider()
+                Text("NEXUS INTELLIGENCE", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                Text(stringResource(message), style = MaterialTheme.typography.bodySmall)
             }
             Text(stringResource(R.string.nexus_health_local), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }

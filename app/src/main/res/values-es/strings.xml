@@ -3786,4 +3786,21 @@
     <string name="nexus_storage_partial">Algunos tamaños son mínimos estimados porque el análisis es limitado.</string>
     <string name="nexus_storage_explain">Vista de solo lectura del almacenamiento interno. Estas categorías no incluyen todos los archivos de juegos.</string>
     <string name="nexus_storage_refresh">Actualizar almacenamiento</string>
+    <string name="nexus_recovery_intro">Herramientas existentes para diagnosticar fallos, optimizar y recuperar partidas. No eliminan archivos del juego.</string>
+    <string name="nexus_recovery_optimize">Optimizar / revisar cambios</string>
+    <string name="nexus_recovery_no_samples">La optimización necesita una sesión previa del juego.</string>
+    <string name="nexus_recovery_diagnostics">Iniciar con diagnóstico</string>
+    <string name="nexus_recovery_graphics">Probar gráficos</string>
+    <string name="nexus_recovery_backups">Administrar respaldos</string>
+    <string name="nexus_advice_cool">Carga térmica elevada: deja de jugar y permite que el dispositivo se enfríe.</string>
+    <string name="nexus_advice_memory">Memoria bajo presión: cierra aplicaciones sin uso y considera reducir gráficos.</string>
+    <string name="nexus_advice_eco">Considera limitar a 30 FPS y reducir la resolución para disminuir la carga.</string>
+    <string name="nexus_advice_balanced">Las lecturas no muestran alertas térmicas ni de batería elevada. Conserva el perfil funcional.</string>
+    <string name="nexus_advice_unknown">Lecturas insuficientes para recomendar un perfil.</string>
+    <string name="nexus_network_none">No se detectó una red activa.</string>
+    <string name="nexus_network_validated">Internet validado por Android</string>
+    <string name="nexus_network_unvalidated">Internet no validado por Android</string>
+    <string name="nexus_network_metered">Red de uso medido: las descargas grandes pueden consumir datos móviles.</string>
+    <string name="nexus_network_bandwidth">Enlace estimado: %1$.1f Mbps bajada / %2$.1f Mbps subida</string>
+    <string name="nexus_network_disclosure">Estimaciones de enlace de Android. No mide velocidad real, ping ni pérdida de paquetes. No envía sondas.</string>
 </resources>

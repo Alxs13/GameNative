@@ -2230,6 +2230,18 @@ abstract class BaseAppScreen {
         }
 
         if (showInputChoice) {
+            val optimizeAction = getOptimizeOption(context, libraryItem)?.takeIf { it.enabled }
+            val diagnosticsAction = getPlayWithDiagnosticsOption(context, libraryItem, onPlayWithDiagnostics)?.takeIf { it.enabled }
+            val graphicsAction = getTestGraphicsOption(context, libraryItem, onTestGraphics)?.takeIf { it.enabled }
+            val backupsAction = getRestoreSaveBackupOption(context, libraryItem)?.takeIf { it.enabled }
+            fun recoveryAction(option: AppMenuOption?): (() -> Unit)? = option?.let {
+                {
+                    if (!applyingInputChoice) {
+                        showInputChoice = false
+                        it.onClick()
+                    }
+                }
+            }
             app.gamenative.ui.component.dialog.NexusLaunchLayoutDialog(
                 gameName = libraryItem.name,
                 busy = applyingInputChoice,
@@ -2243,6 +2255,10 @@ abstract class BaseAppScreen {
                         onEditContainer()
                     }
                 },
+                onOptimize = recoveryAction(optimizeAction),
+                onDiagnostics = recoveryAction(diagnosticsAction),
+                onTestGraphics = recoveryAction(graphicsAction),
+                onRestoreBackup = recoveryAction(backupsAction),
                 onSelect = { mode, connection ->
                     if (!applyingInputChoice) {
                         applyingInputChoice = true

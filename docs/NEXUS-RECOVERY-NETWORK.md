@@ -1,0 +1,4 @@
+# NEXUS Recovery, Intelligence and Network
+The launch selector exposes existing supported optimization, diagnostic, graphics-test and save-backup actions, using the same eligibility checks as the game menu. Existing optimizer requires previous session evidence; no claims of an independent ML optimizer. The hub includes deterministic local advice based on actual battery/thermal/memory/power-saver readings. No automatic changes.
+Network card shows Android network validation, transport, metered status and estimated link bandwidth. Not measured speed, RTT, packet loss or streaming quality. No network scans, identifiers or probe traffic.
+Local-saves-only / skip-cloud-sync path now attempts to expose verified cached Workshop items for installed Steam games if enabled; does not download or change subscription selections. Safe mode that disables native/manual mods is still pending reversible per-game strategy and runtime support. Test actual games before release.

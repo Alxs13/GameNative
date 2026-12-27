@@ -40,6 +40,10 @@ fun NexusLaunchLayoutDialog(
     offlineAvailable: Boolean,
     onDismiss: () -> Unit,
     onConfigureEngine: () -> Unit,
+    onOptimize: (() -> Unit)?,
+    onDiagnostics: (() -> Unit)?,
+    onTestGraphics: (() -> Unit)?,
+    onRestoreBackup: (() -> Unit)?,
     onSelect: (String, NexusSessionMode.Mode) -> Unit,
 ) {
     var mode by remember(gameName) { mutableStateOf("current") }
@@ -103,6 +107,17 @@ fun NexusLaunchLayoutDialog(
                     }
                     if (!offlineAvailable) Text(stringResource(R.string.nexus_session_offline_unavailable), style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                }
+                Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("NEXUS RECOVERY", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.nexus_recovery_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (onOptimize != null) RingTextButton(enabled = !busy, onClick = onOptimize) { Text(stringResource(R.string.nexus_recovery_optimize)) }
+                        else Text(stringResource(R.string.nexus_recovery_no_samples), style = MaterialTheme.typography.bodySmall)
+                        onDiagnostics?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_diagnostics)) } }
+                        onTestGraphics?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_graphics)) } }
+                        onRestoreBackup?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_backups)) } }
+                    }
                 }
                 Text(stringResource(R.string.nexus_launch_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 modes.forEach { (id, title, description) ->

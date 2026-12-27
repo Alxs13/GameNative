@@ -3914,4 +3914,21 @@
     <string name="nexus_storage_partial">Some sizes are lower bounds because the scan is limited.</string>
     <string name="nexus_storage_explain">Read-only overview of internal storage. These categories do not include all game files.</string>
     <string name="nexus_storage_refresh">Refresh storage</string>
+    <string name="nexus_recovery_intro">Existing tools for diagnosing crashes, tuning settings and recovering saves. None removes game files.</string>
+    <string name="nexus_recovery_optimize">Optimize / review changes</string>
+    <string name="nexus_recovery_no_samples">Optimization needs a previous game session.</string>
+    <string name="nexus_recovery_diagnostics">Launch with diagnostics</string>
+    <string name="nexus_recovery_graphics">Test graphics</string>
+    <string name="nexus_recovery_backups">Manage save backups</string>
+    <string name="nexus_advice_cool">High thermal load: stop playing and let the device cool.</string>
+    <string name="nexus_advice_memory">Memory pressure: close unused apps and consider reducing graphics.</string>
+    <string name="nexus_advice_eco">Consider a 30 FPS limit and lower resolution to reduce load.</string>
+    <string name="nexus_advice_balanced">No elevated thermal or battery warning in these readings. Keep the known working profile.</string>
+    <string name="nexus_advice_unknown">Insufficient readings to recommend a performance profile.</string>
+    <string name="nexus_network_none">No active network detected.</string>
+    <string name="nexus_network_validated">Internet validated by Android</string>
+    <string name="nexus_network_unvalidated">Internet not validated by Android</string>
+    <string name="nexus_network_metered">Metered network: large downloads may consume mobile data.</string>
+    <string name="nexus_network_bandwidth">Estimated link: %1$.1f Mbps down / %2$.1f Mbps up</string>
+    <string name="nexus_network_disclosure">Android link estimates only. Not a speed, ping or packet-loss test. No network probe is sent.</string>
 </resources>

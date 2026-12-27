@@ -3420,6 +3420,24 @@ fun preLaunchApp(
         }
 
         if (skipCloudSync || isLocalSavesOnly) {
+            // The choice to keep local saves must not disable the independent Workshop cache.
+            if (isSteamGame && SteamService.isAppInstalled(gameId)) {
+                try {
+                    val dao = SteamService.instance?.appDao
+                    if (dao?.getWorkshopMods(gameId) == true) {
+                        val selected = WorkshopManager.parseEnabledIds(dao.getEnabledWorkshopItemIds(gameId))
+                        if (selected.isNotEmpty()) {
+                            setLoadingMessage(context.getString(R.string.workshop_processing))
+                            setLoadingProgress(-1f)
+                            WorkshopManager.configureLocalWorkshopContentForEnabledIds(context, gameId, selected)
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.tag("Workshop").w(e, "Local Workshop preparation failed")
+                }
+            }
             if (isLocalSavesOnly) {
                 Timber.tag("preLaunchApp").i("Local saves only enabled for $appId — skipping Steam Cloud sync")
             } else {
