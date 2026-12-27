@@ -3753,4 +3753,23 @@
     <string name="nexus_deals_refresh">Consultar ofertas</string>
     <string name="nexus_deals_error">No se pudieron consultar ofertas. Intenta más tarde.</string>
     <string name="nexus_deals_empty">No se encontraron ofertas válidas.</string>
+    <string name="nexus_connect_title">NEXUS Connect</string>
+    <string name="nexus_connect_local">Tiendas de PC · Integración existente</string>
+    <string name="nexus_connect_local_note">La sesión no garantiza que todos los juegos funcionen. Se requieren licencias, compatibilidad y componentes de cada tienda.</string>
+    <string name="nexus_connect_remote">Consolas y nube · Servicios externos</string>
+    <string name="nexus_connect_remote_note">Aplicaciones o servicios web oficiales. NEXUS no vincula estas cuentas, guarda sus contraseñas ni emula las consolas.</string>
+    <string name="nexus_connect_checking">Comprobando componentes locales…</string>
+    <string name="nexus_connect_signed_in">Sesión iniciada localmente</string>
+    <string name="nexus_connect_signed_out">Sin iniciar sesión</string>
+    <string name="nexus_connect_disconnected">Sesión iniciada · sin conexión</string>
+    <string name="nexus_connect_unavailable">Componente de tienda no disponible</string>
+    <string name="nexus_connect_unchecked">Disponibilidad sin comprobar</string>
+    <string name="nexus_connect_manage">Administrar cuentas existentes</string>
+    <string name="nexus_connect_sign_in">Conectar / iniciar sesión</string>
+    <string name="nexus_connect_xbox_remote">Juega por streaming desde tu propia consola Xbox configurada.</string>
+    <string name="nexus_connect_xbox_cloud">Juega títulos compatibles cuando tu cuenta y la región lo permitan.</string>
+    <string name="nexus_connect_ps_remote">Usa la aplicación oficial PS Remote Play con tu PS4 o PS5 configurada.</string>
+    <string name="nexus_connect_open_official">Abrir servicio oficial</string>
+    <string name="nexus_connect_offline">Conéctate a internet para usar los servicios remotos.</string>
+    <string name="nexus_connect_no_browser">No se pudo abrir el servicio en un navegador compatible.</string>
 </resources>

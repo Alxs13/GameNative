@@ -337,6 +337,7 @@ fun SystemMenu(
     var persona by remember { mutableStateOf<SteamFriend?>(null) }
     var selectedStatus by remember(persona) { mutableStateOf(persona?.state ?: EPersonaState.Online) }
     var showMembership by remember { mutableStateOf(false) }
+    var showNexusConnect by remember { mutableStateOf(false) }
     var showThemeManager by rememberSaveable { mutableStateOf(false) }
     var showStatusPicker by remember { mutableStateOf(false) }
 
@@ -375,6 +376,23 @@ fun SystemMenu(
         onDismiss()
     }
 
+    if (showNexusConnect && isOpen) {
+        app.gamenative.ui.component.dialog.NexusConnectDialog(
+            steamSignedIn = SteamService.isLoggedIn,
+            steamConnected = SteamService.isConnected && !isOffline,
+            gogLoggedIn = gogLoggedIn,
+            epicLoggedIn = epicLoggedIn,
+            amazonLoggedIn = amazonLoggedIn,
+            offline = isOffline,
+            onDismiss = { showNexusConnect = false },
+            onManageAccounts = { showNexusConnect = false; onNavigateRoute(PluviaScreen.Settings.route); onDismiss() },
+            onSteam = { showNexusConnect = false; onGoOnline(); onDismiss() },
+            onGog = { showNexusConnect = false; onGogLoginClick(); onDismiss() },
+            onEpic = { showNexusConnect = false; onEpicLoginClick(); onDismiss() },
+            onAmazon = { showNexusConnect = false; onAmazonLoginClick(); onDismiss() },
+        )
+    }
+    LaunchedEffect(isOpen) { if (!isOpen) showNexusConnect = false }
     MembershipSheet(
         visible = showMembership,
         onDismiss = { showMembership = false },
@@ -839,6 +857,12 @@ fun SystemMenu(
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
+
+                        SystemMenuItem(
+                            text = stringResource(R.string.nexus_connect_title),
+                            icon = Icons.Default.Settings,
+                            onClick = { showNexusConnect = true },
+                        )
 
                         // GOG
                         SystemMenuItem(

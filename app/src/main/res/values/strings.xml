@@ -3881,4 +3881,23 @@
     <string name="nexus_deals_refresh">Check offers</string>
     <string name="nexus_deals_error">Could not check deals. Try later.</string>
     <string name="nexus_deals_empty">No valid offers returned.</string>
+    <string name="nexus_connect_title">NEXUS Connect</string>
+    <string name="nexus_connect_local">PC stores · Existing account integration</string>
+    <string name="nexus_connect_local_note">Account status is not a guarantee that every game can run. Licenses, device compatibility and store components still apply.</string>
+    <string name="nexus_connect_remote">Consoles and cloud · External services</string>
+    <string name="nexus_connect_remote_note">Official apps or browser services. NEXUS does not link these accounts, store their passwords or emulate the consoles.</string>
+    <string name="nexus_connect_checking">Checking local store components…</string>
+    <string name="nexus_connect_signed_in">Signed in locally</string>
+    <string name="nexus_connect_signed_out">Not signed in</string>
+    <string name="nexus_connect_disconnected">Signed in · disconnected</string>
+    <string name="nexus_connect_unavailable">Store component unavailable</string>
+    <string name="nexus_connect_unchecked">Availability not checked</string>
+    <string name="nexus_connect_manage">Manage existing accounts</string>
+    <string name="nexus_connect_sign_in">Connect / sign in</string>
+    <string name="nexus_connect_xbox_remote">Stream supported games from your own configured Xbox console.</string>
+    <string name="nexus_connect_xbox_cloud">Stream supported games where the service and your account allow it.</string>
+    <string name="nexus_connect_ps_remote">Use the official PS Remote Play app with your configured PS4 or PS5.</string>
+    <string name="nexus_connect_open_official">Open official service</string>
+    <string name="nexus_connect_offline">Go online to access remote services.</string>
+    <string name="nexus_connect_no_browser">No compatible browser could open the service.</string>
 </resources>
