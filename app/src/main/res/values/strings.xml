@@ -3841,4 +3841,9 @@
     <string name="nexus_session_online_unavailable">Connect to the internet and sign in to Steam before playing online.</string>
     <string name="nexus_launch_brand">NEXUS Gaming</string>
     <string name="nexus_launch_ready">Installed · Local play</string>
+    <string name="nexus_engine_wine">Wine · Windows compatibility</string>
+    <string name="nexus_engine_wine_desc">Uses the configured Wine container, graphics driver and translation components.</string>
+    <string name="nexus_engine_webview">WebView · HTML5</string>
+    <string name="nexus_engine_webview_desc">Uses the game’s HTML5 profile. Windows control presets do not apply.</string>
+    <string name="nexus_engine_settings">Execution and graphics settings</string>
 </resources>

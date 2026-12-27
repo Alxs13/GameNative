@@ -1,7 +1,7 @@
 name: NEXUS test APK
 on:
   push:
-    branches: [nexus-dev, nexus-ui]
+    branches: [nexus-dev, nexus-ui, nexus-engine-manager]
     paths:
       - 'app/**'
       - 'tools/build-nexus-test.sh'

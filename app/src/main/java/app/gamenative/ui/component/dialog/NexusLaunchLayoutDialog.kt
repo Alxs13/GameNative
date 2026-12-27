@@ -39,6 +39,8 @@ fun NexusLaunchLayoutDialog(
     steamOnline: Boolean,
     offlineAvailable: Boolean,
     onDismiss: () -> Unit,
+    html5Runtime: Boolean = false,
+    onConfigureRuntime: (() -> Unit)? = null,
     onSelect: (String, NexusSessionMode.Mode) -> Unit,
 ) {
     var mode by remember(gameName) { mutableStateOf("current") }
@@ -64,14 +66,17 @@ fun NexusLaunchLayoutDialog(
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(gameName, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.nexus_launch_ready), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        if (steamGame) Text(
+                        Text(stringResource(if (html5Runtime) R.string.nexus_engine_webview else R.string.nexus_engine_wine), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(if (html5Runtime) R.string.nexus_engine_webview_desc else R.string.nexus_engine_wine_desc), style = MaterialTheme.typography.bodySmall)
+                        if (onConfigureRuntime != null) RingTextButton(enabled = !busy, onClick = onConfigureRuntime) { Text(stringResource(R.string.nexus_engine_settings)) }
+                        if (steamGame && !html5Runtime) Text(
                             stringResource(if (steamOnline) R.string.nexus_session_connected else R.string.nexus_session_disconnected),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                if (steamGame) {
+                if (steamGame && !html5Runtime) {
                     Text(stringResource(R.string.nexus_session_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     val connectionModes = listOf(
                         Triple(NexusSessionMode.Mode.AUTO, R.string.nexus_session_auto, R.string.nexus_session_auto_desc),
@@ -96,6 +101,7 @@ fun NexusLaunchLayoutDialog(
                     if (!offlineAvailable) Text(stringResource(R.string.nexus_session_offline_unavailable), style = MaterialTheme.typography.bodySmall)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 }
+                if (!html5Runtime) {
                 Text(stringResource(R.string.nexus_launch_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 modes.forEach { (id, title, description) ->
                     Surface(
@@ -115,9 +121,10 @@ fun NexusLaunchLayoutDialog(
                         }
                     }
                 }
+                }
             }
         },
-        confirmButton = { RingTextButton(enabled = !busy, onClick = { onSelect(mode, connection) }) { Text(stringResource(R.string.nexus_launch_play)) } },
+        confirmButton = { RingTextButton(enabled = !busy, onClick = { onSelect(if (html5Runtime) "current" else mode, if (html5Runtime) NexusSessionMode.Mode.AUTO else connection) }) { Text(stringResource(R.string.nexus_launch_play)) } },
         dismissButton = { RingTextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

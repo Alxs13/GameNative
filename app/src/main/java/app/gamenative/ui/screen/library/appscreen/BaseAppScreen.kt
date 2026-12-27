@@ -2088,7 +2088,7 @@ abstract class BaseAppScreen {
         var showInputChoice by remember(appId) { mutableStateOf(false) }
         var applyingInputChoice by remember(appId) { mutableStateOf(false) }
         fun continueGameLaunch() {
-            if (isInstalledState && !isDownloadingState && !isHtml5) {
+            if (isInstalledState && !isDownloadingState) {
                 showInputChoice = true
             } else {
                 onDownloadInstallClick(context, libraryItem, onClickPlay)
@@ -2239,12 +2239,15 @@ abstract class BaseAppScreen {
                 steamOnline = app.gamenative.service.SteamService.isConnected && app.gamenative.service.SteamService.isLoggedIn,
                 offlineAvailable = isInstalledState && SteamUtils.hasStoredCredentials(),
                 onDismiss = { if (!applyingInputChoice) showInputChoice = false },
+                html5Runtime = isHtml5,
+                onConfigureRuntime = { if (!applyingInputChoice) { showInputChoice = false; onEditContainer() } },
                 onSelect = { mode, connection ->
                     if (!applyingInputChoice) {
                         applyingInputChoice = true
                         uiScope.launch {
                             try {
-                                if (mode != "current") withContext(Dispatchers.IO) {
+                                val currentHtml5 = withContext(Dispatchers.IO) { Html5Routing.isHtml5App(context, appId) }
+                                if (mode != "current" && !currentHtml5) withContext(Dispatchers.IO) {
                                     val container = ContainerUtils.getOrCreateContainer(context, appId)
                                     val manager = PluviaApp.inputControlsManager
                                         ?: com.winlator.inputcontrols.InputControlsManager(context)
@@ -2252,7 +2255,7 @@ abstract class BaseAppScreen {
                                 }
                                 showInputChoice = false
                                 onDownloadInstallClick(context, libraryItem) { asContainer ->
-                                    if (!asContainer && libraryItem.gameSource == GameSource.STEAM) {
+                                    if (!asContainer && !currentHtml5 && libraryItem.gameSource == GameSource.STEAM) {
                                         NexusSessionMode.request(appId, connection)
                                     }
                                     onClickPlay(asContainer)
