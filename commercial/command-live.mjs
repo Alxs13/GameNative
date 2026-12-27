@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import { prepareProductionCommand } from './command-production.mjs';
+import { commandActivationFailure, commandConfigurationMissing } from './command-activation-diagnostics.mjs';
 import { createHttpServer } from './command-server.mjs';
 import { createCommandGateway } from './command-gateway.mjs';
 import { withAccountRegistration } from './account-registration.mjs';
@@ -9,8 +10,12 @@ import { withPublicNavigation } from './public-navigation.mjs';
 const denied=async()=>{throw Error('unauthorized');};
 let runtime=null;
 if(process.env.BEE_COMMAND_ENABLED==='true'){
- try{runtime=await prepareProductionCommand({env:process.env,Pool:pg.Pool,createClient});}
- catch{console.error('Command activation rejected; private endpoints remain locked');}
+ const missing=commandConfigurationMissing(process.env);
+ if(missing.length)console.error('Command activation rejected: missing configuration '+missing.join(',')+'; private endpoints remain locked');
+ else {
+  try{runtime=await prepareProductionCommand({env:process.env,Pool:pg.Pool,createClient});}
+  catch(error){console.error('Command activation rejected: '+commandActivationFailure(error)+'; private endpoints remain locked');}
+ }
 }
 const gateway=runtime?.gateway??createCommandGateway({command:{summary:denied,audit:denied,revokeDevice:denied}});
 const port=Number(process.env.PORT??10000);

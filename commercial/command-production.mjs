@@ -4,7 +4,8 @@ export async function prepareProductionCommand({ env, Pool, createClient }) {
  if(env.BEE_COMMAND_ENABLED!=='true')return null;
  const owner=env.BEE_OWNER_ACCOUNT_ID;
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(owner??''))throw Error('invalid_owner');
- const db=new URL(env.BEE_COMMAND_DATABASE_URL??'');
+ let db;
+ try { db=new URL(env.BEE_COMMAND_DATABASE_URL??''); } catch { throw Error('invalid_command_database'); }
  if(!['postgres:','postgresql:'].includes(db.protocol)||!db.password||!db.hostname||db.pathname!=='/postgres'||db.search||db.hash||!/^bee_command(?:\.[a-z0-9]+)?$/.test(decodeURIComponent(db.username)))throw Error('invalid_command_database');
  const ca=env.BEE_DATABASE_CA_PEM;
  if(typeof ca!=='string'||!ca.includes('-----BEGIN CERTIFICATE-----'))throw Error('missing_database_ca');
