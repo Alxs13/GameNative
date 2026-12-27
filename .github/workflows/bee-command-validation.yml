@@ -17,3 +17,37 @@ jobs:
         with:
           node-version: '22'
       - run: node --test commercial/*.test.mjs
+  dependency-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: commercial
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve pinned registry packages without lifecycle scripts
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts --no-audit --no-fund
+          else
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+            node -e 'console.log("BEE_LOCKFILE_JSON:"+JSON.stringify(require("./package-lock.json")))'
+            npm ci --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Verify package origins and integrity metadata
+        run: |
+          node -e 'const lock=require("./package-lock.json");for(const [k,v] of Object.entries(lock.packages)){if(!k)continue;if(!v.resolved?.startsWith("https://registry.npmjs.org/")||!v.integrity?.startsWith("sha512-"))throw Error("Untrusted package origin: "+k)}'
+          npm audit --audit-level=high
+      - name: Verify actual runtime imports
+        run: node --input-type=module -e 'import {createClient} from "@supabase/supabase-js";import {Pool} from "pg";import {transform} from "esbuild";if(typeof createClient!=="function"||typeof Pool!=="function")throw Error("missing runtime");await transform("const x=1",{loader:"js"});'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bee-command-dependency-lock
+          path: commercial/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
