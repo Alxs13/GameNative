@@ -31,6 +31,7 @@ fun NexusDealsOverlay(modifier: Modifier = Modifier) {
     var failed by remember { mutableStateOf(false) }
     var deals by remember { mutableStateOf<List<NexusDeal>>(emptyList()) }
     var banner by remember { mutableStateOf<NexusDeal?>(null) }
+    var linkFailed by remember { mutableStateOf(false) }
     fun load() {
         if (busy) return
         busy = true
@@ -46,9 +47,16 @@ fun NexusDealsOverlay(modifier: Modifier = Modifier) {
         }
     }
     fun open(deal: NexusDeal) {
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(deal.url))) }
+        linkFailed = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(deal.url))) }.isFailure
     }
-    LaunchedEffect(banner) { if (banner != null) { delay(8000); banner = null } }
+    LaunchedEffect(banner, show) {
+        val current = banner
+        if (current != null && !show) {
+            withContext(Dispatchers.IO) { NexusDealsRepository.markBannerShown(context.applicationContext, current) }
+            delay(8000)
+            banner = null
+        }
+    }
     Column(modifier.widthIn(max = 280.dp)) {
         TextButton(onClick = { show = true; load() }) { Text(stringResource(R.string.nexus_deals_title)) }
         val b = banner
@@ -58,14 +66,20 @@ fun NexusDealsOverlay(modifier: Modifier = Modifier) {
                     Text(b.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.nexus_deals_price,b.store,b.price.toPlainString(),b.discount))
                     Row {
-                        TextButton(onClick = { open(b); banner = null }) { Text(stringResource(R.string.nexus_deals_open)) }
+                        TextButton(onClick = { open(b); if (!linkFailed) banner = null }) { Text(stringResource(R.string.nexus_deals_open)) }
                         TextButton(onClick = { banner = null }) { Text(stringResource(R.string.cancel)) }
                     }
                 }
             }
         }
     }
-    if (show) AlertDialog(
+    if (linkFailed) AlertDialog(
+        onDismissRequest = { linkFailed = false },
+        title = { Text(stringResource(R.string.nexus_deals_title)) },
+        text = { Text(stringResource(R.string.nexus_deals_link_failed)) },
+        confirmButton = { TextButton(onClick = { linkFailed = false }) { Text(stringResource(android.R.string.ok)) } },
+    )
+    if (show && !linkFailed) AlertDialog(
         onDismissRequest = { show = false },
         title = { Text(stringResource(R.string.nexus_deals_title)) },
         text = {

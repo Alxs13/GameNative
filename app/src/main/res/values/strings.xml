@@ -3938,4 +3938,5 @@
     <string name="nexus_support_saved">Report saved to the selected destination.</string>
     <string name="nexus_support_refresh">Refresh readings</string>
     <string name="nexus_support_export">Export report</string>
+    <string name="nexus_deals_link_failed">Unable to open the official offer link.</string>
 </resources>

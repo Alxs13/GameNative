@@ -3810,4 +3810,5 @@
     <string name="nexus_support_saved">Informe guardado en el destino seleccionado.</string>
     <string name="nexus_support_refresh">Actualizar lecturas</string>
     <string name="nexus_support_export">Exportar informe</string>
+    <string name="nexus_deals_link_failed">No se pudo abrir el enlace oficial de la oferta.</string>
 </resources>

@@ -3,6 +3,7 @@ package app.gamenative.deals
 import android.content.Context
 import android.os.SystemClock
 import org.json.JSONArray
+import java.security.MessageDigest
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
@@ -12,6 +13,8 @@ object NexusDealsRepository {
     private const val LIMIT = 512 * 1024
     private var checkedAt: Long? = null
     private var cached: List<NexusDeal> = emptyList()
+    private var lastFailureAt: Long? = null
+    private const val FAILURE_COOLDOWN = 60_000L
 
     private fun fetch(path: String): JSONArray {
         val connection = URL(BASE + path).openConnection() as HttpsURLConnection
@@ -41,6 +44,8 @@ object NexusDealsRepository {
     fun refresh(): List<NexusDeal> {
         val now = SystemClock.elapsedRealtime()
         if (checkedAt?.let { now - it in 0 until TTL } == true) return cached
+        if (lastFailureAt?.let { now - it in 0 until FAILURE_COOLDOWN } == true) error("deals_cooldown")
+        try {
         val storeRows = fetch("stores")
         val stores = (0 until minOf(storeRows.length(), 150)).mapNotNull { i ->
             val o = storeRows.optJSONObject(i) ?: return@mapNotNull null
@@ -56,16 +61,36 @@ object NexusDealsRepository {
         }.distinctBy { it.id }
         cached = result
         checkedAt = SystemClock.elapsedRealtime()
+        lastFailureAt = null
         return result
+        } catch (e: Exception) {
+            lastFailureAt = SystemClock.elapsedRealtime()
+            throw e
+        }
     }
 
-    /** A bounded set of previously displayed deals. Never stores store-account data. */
+    // Hash untrusted provider IDs before storage. Preserve recency instead of sorting IDs.
+    private fun key(deal: NexusDeal): String = MessageDigest.getInstance("SHA-256")
+        .digest(deal.fingerprint.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it.toInt() and 255) }
+
+    private fun seen(context: Context): List<String> {
+        val raw = context.getSharedPreferences("nexus_deals_seen", Context.MODE_PRIVATE)
+            .getString("shown_v2", "").orEmpty()
+        return raw.take(128 * 65).split(',').filter { it.matches(Regex("[a-f0-9]{64}")) }.distinct().take(128)
+    }
+
     @Synchronized
     fun newBanner(context: Context, deals: List<NexusDeal>): NexusDeal? {
-        val prefs = context.getSharedPreferences("nexus_deals_seen", Context.MODE_PRIVATE)
-        val seen = prefs.getStringSet("fingerprints", emptySet()).orEmpty()
-        val next = deals.firstOrNull { it.fingerprint !in seen }
-        if (next != null) prefs.edit().putStringSet("fingerprints", (listOf(next.fingerprint) + seen.sorted()).take(128).toSet()).apply()
-        return next
+        val alreadyShown = seen(context).toSet()
+        return deals.firstOrNull { key(it) !in alreadyShown }
+    }
+
+    @Synchronized
+    fun markBannerShown(context: Context, deal: NexusDeal) {
+        val fingerprint = key(deal)
+        val ordered = (listOf(fingerprint) + seen(context)).distinct().take(128)
+        context.getSharedPreferences("nexus_deals_seen", Context.MODE_PRIVATE)
+            .edit().putString("shown_v2", ordered.joinToString(",")).remove("fingerprints").apply()
     }
 }
