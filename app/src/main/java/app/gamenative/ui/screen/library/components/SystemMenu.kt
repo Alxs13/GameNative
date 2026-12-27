@@ -772,7 +772,7 @@ fun SystemMenu(
                         )
 
                         SystemMenuItem(
-                            text = stringResource(R.string.themes_title),
+                            text = stringResource(R.string.nexus_studio_themes),
                             icon = Icons.Default.Palette,
                             onClick = {
                                 showThemeManager = true

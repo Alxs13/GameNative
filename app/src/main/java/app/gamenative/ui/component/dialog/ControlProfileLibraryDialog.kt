@@ -80,6 +80,9 @@ import app.gamenative.html5.input.Html5ProfileFilter
 import app.gamenative.inputcontrols.ControlProfilePreview
 import app.gamenative.inputcontrols.ControlProfileSection
 import app.gamenative.inputcontrols.ControlProfileService
+import app.gamenative.inputcontrols.NexusStudioFilter
+import app.gamenative.inputcontrols.NexusStudioSearch
+import androidx.compose.material3.FilterChip
 import app.gamenative.ui.component.NoExtractOutlinedTextField
 import app.gamenative.ui.component.RingButton
 import app.gamenative.ui.component.RingFilledTonalButton
@@ -158,6 +161,8 @@ fun ControlProfileLibraryDialog(
         mutableStateOf<Pair<ControlsProfile, Set<ControlProfileSection>>?>(null)
     }
     val libraryListState = rememberLazyListState()
+    var studioQuery by remember(container.id) { mutableStateOf("") }
+    var studioFilter by remember(container.id) { mutableStateOf(NexusStudioFilter.ALL) }
 
     fun openCreate() {
         createName = ""
@@ -269,6 +274,13 @@ fun ControlProfileLibraryDialog(
         )
     }
 
+    val filteredEntries = remember(orderedEntries, appliedSources, studioQuery, studioFilter) {
+        orderedEntries.filter { entry ->
+            NexusStudioSearch.matches(entry.profile.name, studioQuery, studioFilter,
+                entry.preview.sections.any { appliedSources[it] == entry.profile.id }, entry.builtIn)
+        }
+    }
+
     ControlSettingsDialog(
         onDismiss = { if (createDialog) createDialog = false else onDismiss() },
     ) {
@@ -302,7 +314,7 @@ fun ControlProfileLibraryDialog(
                     title = {
                         Text(
                             stringResource(
-                                if (createDialog) R.string.create else R.string.control_profiles,
+                                if (createDialog) R.string.create else R.string.nexus_studio_controls,
                             ),
                         )
                     },
@@ -412,16 +424,46 @@ fun ControlProfileLibraryDialog(
                             }
                         }
                     }
-                    if (orderedEntries.isEmpty()) {
+                    item(key = "nexus-studio-search") {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NoExtractOutlinedTextField(
+                                value = studioQuery,
+                                onValueChange = { studioQuery = it.take(120) },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(R.string.nexus_studio_search)) },
+                                singleLine = true,
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                NexusStudioFilter.entries.forEach { filter ->
+                                    FilterChip(selected = studioFilter == filter, onClick = { studioFilter = filter }, label = {
+                                        Text(stringResource(when(filter) {
+                                            NexusStudioFilter.ALL -> R.string.nexus_studio_all
+                                            NexusStudioFilter.APPLIED -> R.string.nexus_studio_applied
+                                            NexusStudioFilter.CUSTOM -> R.string.nexus_studio_custom
+                                            NexusStudioFilter.BUILT_IN -> R.string.nexus_studio_builtin
+                                        }))
+                                    })
+                                }
+                            }
+                            Text(stringResource(R.string.nexus_studio_count, filteredEntries.size, orderedEntries.size),
+                                style = MaterialTheme.typography.bodySmall)
+                            if (studioQuery.isNotEmpty() || studioFilter != NexusStudioFilter.ALL) {
+                                RingTextButton(onClick = { studioQuery = ""; studioFilter = NexusStudioFilter.ALL }) {
+                                    Text(stringResource(R.string.nexus_studio_reset))
+                                }
+                            }
+                        }
+                    }
+                    if (filteredEntries.isEmpty()) {
                         item(key = "empty-library") {
                             Text(
-                                stringResource(R.string.control_profiles_empty),
+                                stringResource(if (orderedEntries.isEmpty()) R.string.control_profiles_empty else R.string.nexus_studio_no_match),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         }
                     }
-                    items(orderedEntries, key = { it.profile.id }) { entry ->
+                    items(filteredEntries, key = { it.profile.id }) { entry ->
                         val profile = entry.profile
                         val profilePreview = entry.preview
                         val appliedSections = profilePreview.sections.filterTo(mutableSetOf()) {

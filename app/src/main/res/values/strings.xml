@@ -3900,4 +3900,14 @@
     <string name="nexus_connect_open_official">Open official service</string>
     <string name="nexus_connect_offline">Go online to access remote services.</string>
     <string name="nexus_connect_no_browser">No compatible browser could open the service.</string>
+    <string name="nexus_studio_controls">NEXUS Studio · Controls</string>
+    <string name="nexus_studio_themes">NEXUS Studio · Themes</string>
+    <string name="nexus_studio_search">Search control profiles</string>
+    <string name="nexus_studio_all">All</string>
+    <string name="nexus_studio_applied">Applied</string>
+    <string name="nexus_studio_custom">Custom</string>
+    <string name="nexus_studio_builtin">Built-in</string>
+    <string name="nexus_studio_count">%1$d of %2$d profiles</string>
+    <string name="nexus_studio_reset">Clear filters</string>
+    <string name="nexus_studio_no_match">No profiles match these filters.</string>
 </resources>

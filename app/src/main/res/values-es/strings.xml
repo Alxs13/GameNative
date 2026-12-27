@@ -3772,4 +3772,14 @@
     <string name="nexus_connect_open_official">Abrir servicio oficial</string>
     <string name="nexus_connect_offline">Conéctate a internet para usar los servicios remotos.</string>
     <string name="nexus_connect_no_browser">No se pudo abrir el servicio en un navegador compatible.</string>
+    <string name="nexus_studio_controls">NEXUS Studio · Controles</string>
+    <string name="nexus_studio_themes">NEXUS Studio · Temas</string>
+    <string name="nexus_studio_search">Buscar perfiles de controles</string>
+    <string name="nexus_studio_all">Todos</string>
+    <string name="nexus_studio_applied">Aplicados</string>
+    <string name="nexus_studio_custom">Personalizados</string>
+    <string name="nexus_studio_builtin">Incluidos</string>
+    <string name="nexus_studio_count">%1$d de %2$d perfiles</string>
+    <string name="nexus_studio_reset">Limpiar filtros</string>
+    <string name="nexus_studio_no_match">Ningún perfil coincide con estos filtros.</string>
 </resources>
