@@ -43,6 +43,7 @@ import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.PrefManager
 import app.gamenative.ui.screen.NexusHubPreferences
+import app.gamenative.ui.screen.NexusOfferPreferences
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.dialog.SingleChoiceDialog
 import app.gamenative.ui.theme.settingsTileColorsAlt
@@ -258,6 +259,14 @@ fun SettingsGroupInterface(
     }
 
     SettingsGroup(modifier = Modifier.background(Color.Transparent)) {
+        var showOfferAlerts by remember { mutableStateOf(NexusOfferPreferences.enabled(context)) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            state = showOfferAlerts,
+            title = { Text(stringResource(R.string.nexus_offers_title)) },
+            subtitle = { Text(stringResource(R.string.nexus_offers_opt_in)) },
+            onCheckedChange = { showOfferAlerts = it; NexusOfferPreferences.setEnabled(context, it) },
+        )
         var showWelcomeHub by remember { mutableStateOf(NexusHubPreferences.enabled(context)) }
         SettingsSwitch(
             colors = settingsTileColorsAlt(),

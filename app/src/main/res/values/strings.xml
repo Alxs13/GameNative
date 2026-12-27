@@ -3896,4 +3896,10 @@
     <string name="nexus_health_high">High or severe</string>
     <string name="nexus_health_warning">Consider lowering graphics or stopping the game to let your device cool.</string>
     <string name="nexus_health_local">Live Android device readings. No upload by this panel.</string>
+    <string name="nexus_offers_title">Deal alerts</string>
+    <string name="nexus_offers_opt_in">Optional corner alerts for store deals. Checks public feeds when opening NEXUS, not during play.</string>
+    <string name="nexus_offers_discount">%1$d%% off</string>
+    <string name="nexus_offers_usd">US$%1$s · reference price via CheapShark; local price may differ.</string>
+    <string name="nexus_offers_epic">Limited-time free promotion. Confirm eligibility and end time in Epic.</string>
+    <string name="nexus_offers_open">View offer</string>
 </resources>

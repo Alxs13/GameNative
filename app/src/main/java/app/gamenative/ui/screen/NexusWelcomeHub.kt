@@ -99,6 +99,7 @@ fun NexusWelcomeHub(
                         Text(stringResource(R.string.nexus_hub_dev_notice), style = MaterialTheme.typography.labelMedium, color = colors.primary)
                     }
                 }
+                NexusOffersControl()
                 NexusDeviceHealthCard()
                 NexusConnectHub()
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

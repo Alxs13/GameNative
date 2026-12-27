@@ -3768,4 +3768,10 @@
     <string name="nexus_health_high">Elevado o severo</string>
     <string name="nexus_health_warning">Considera reducir los gráficos o dejar de jugar para que el equipo se enfríe.</string>
     <string name="nexus_health_local">Lecturas reales de Android. Este panel no envía datos.</string>
+    <string name="nexus_offers_title">Avisos de ofertas</string>
+    <string name="nexus_offers_opt_in">Avisos opcionales en la esquina. Consulta catálogos públicos al abrir NEXUS, no durante una partida.</string>
+    <string name="nexus_offers_discount">%1$d%% de descuento</string>
+    <string name="nexus_offers_usd">US$%1$s · referencia de CheapShark; el precio local puede variar.</string>
+    <string name="nexus_offers_epic">Promoción gratuita temporal. Confirma disponibilidad y plazo en Epic.</string>
+    <string name="nexus_offers_open">Ver oferta</string>
 </resources>

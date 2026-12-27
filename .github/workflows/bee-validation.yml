@@ -63,5 +63,6 @@ jobs:
             --tests 'app.gamenative.workshop.IsaacAfterbirthWorkshopTest' \
             --tests 'app.gamenative.workshop.WorkshopPathSafetyTest' \
             --tests 'app.gamenative.utils.NexusLogRedactorTest' \
-            --tests 'app.gamenative.commercial.NexusLeaseVerifierTest'
+            --tests 'app.gamenative.commercial.NexusLeaseVerifierTest' \
+            --tests 'app.gamenative.offers.NexusOfferFeedTest'
       # Deliberately no artifact upload, production signing, release or deployment.
