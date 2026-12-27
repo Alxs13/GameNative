@@ -1,4 +1,4 @@
-import { canAdminister, issueOwnerLease } from './owner-access.mjs';
+import { canAdminister } from './owner-access.mjs';
 
 // Server-only adapter. Construct an isolated trusted Supabase Auth client per request.
 // Never pass an auth client, owner ID, role, time, or session checker supplied by a caller.
@@ -35,13 +35,5 @@ export function createAuthBoundary({ createAuthClient, isSessionActive, ownerAcc
     if (admin && !canAdminister(identity, ownerAccountId, now)) throw new Error('admin_forbidden');
     return identity;
   }
-  return Object.freeze({
-    authenticate,
-    async complimentaryLease(authorization, deviceKey, privateKey) {
-      // This adapter assumes device proof-of-possession has ALREADY been verified by the server.
-      // Device keys must not be taken directly from arbitrary request body fields.
-      const identity = await authenticate(authorization);
-      return issueOwnerLease({ identity, ownerAccountId, deviceKey, privateKey });
-    },
-  });
+  return Object.freeze({ authenticate });
 }
