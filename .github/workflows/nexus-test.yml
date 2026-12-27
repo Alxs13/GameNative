@@ -1,10 +1,12 @@
 name: NEXUS test APK
 on:
   push:
-    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud]
+    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud, nexus-integrated]
     paths:
       - 'app/**'
       - 'tools/build-nexus-test.sh'
+      - 'tools/nexus-release-manifest.py'
+      - 'tools/test-nexus-release-manifest.py'
       - '.github/workflows/nexus-test.yml'
       - 'gradle/**'
       - 'ubuntufs/**'
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,15 +43,40 @@ jobs:
           sudo swapon /mnt/nexus.swap
       - name: Build universal test APK
         run: bash tools/build-nexus-test.sh
+      - name: NEXUS regression tests
+        run: |
+          bash ./gradlew --no-daemon --stacktrace :app:testModernDebugUnitTest \
+            --tests 'app.gamenative.mods.ModArchiveExtractorTest' \
+            --tests 'app.gamenative.mods.ModArchiveNamespaceGuardTest' \
+            --tests 'app.gamenative.powercontrol.NexusPreflightPolicyTest' \
+            --tests 'app.gamenative.optimize.NexusSessionAdviceTest' \
+            --tests 'app.gamenative.deals.NexusDealTest' \
+            --tests 'app.gamenative.connect.NexusRemoteServiceTest' \
+            --tests 'app.gamenative.utils.CloudSaveBackupManagerTest'
       - name: Verify APK
         run: |
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/nexus-gaming-test.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs dist/nexus-gaming-test.apk > dist/nexus-apk-signature.txt
+          cat dist/nexus-apk-signature.txt
           sha256sum -c dist/nexus-gaming-test.apk.sha256
+      - name: Create and check beta provenance
+        run: |
+          python3 tools/test-nexus-release-manifest.py
+          python3 tools/nexus-release-manifest.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-regression-results
+          path: app/build/test-results/testModernDebugUnitTest/*.xml
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-gaming-test
           path: |
             dist/nexus-gaming-test.apk
             dist/nexus-gaming-test.apk.sha256
+            dist/nexus-release-manifest.json
+            dist/nexus-apk-signature.txt
+            dist/nexus-apk-badging.txt
           if-no-files-found: error
           retention-days: 14
