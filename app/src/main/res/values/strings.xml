@@ -3939,4 +3939,11 @@
     <string name="nexus_support_refresh">Refresh readings</string>
     <string name="nexus_support_export">Export report</string>
     <string name="nexus_deals_link_failed">Unable to open the official offer link.</string>
+    <string name="nexus_runtime_title">NEXUS Runtime</string>
+    <string name="nexus_runtime_subtitle">Local component inventory and engine managers</string>
+    <string name="nexus_runtime_scope">Inventory lists discovered local component profiles, not verified binaries or built-in components. Presence does not establish game compatibility.</string>
+    <string name="nexus_runtime_failed">Unable to read local component profiles.</string>
+    <string name="nexus_runtime_count">Discovered profiles: %1$d</string>
+    <string name="nexus_runtime_empty">No additional local profiles discovered. Built-in components may still be available.</string>
+    <string name="nexus_runtime_refresh">Refresh inventory</string>
 </resources>

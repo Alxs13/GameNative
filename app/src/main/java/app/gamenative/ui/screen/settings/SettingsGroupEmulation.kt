@@ -78,6 +78,23 @@ fun SettingsGroupEmulation() {
             WineProtonManagerDialog(open = showWineProtonManager, onDismiss = { showWineProtonManager = false })
         }
 
+        var showNexusRuntime by rememberSaveable { mutableStateOf(false) }
+        if (showNexusRuntime) {
+            NexusRuntimeDialog(
+                onDismiss = { showNexusRuntime = false },
+                onWine = { showNexusRuntime = false; showWineProtonManager = true },
+                onContents = { showNexusRuntime = false; showContentsManager = true },
+                onDrivers = { showNexusRuntime = false; showDriverManager = true },
+                onBox64 = { showNexusRuntime = false; showBox64PresetsDialog = true },
+                onFex = { showNexusRuntime = false; showFexcorePresetsDialog = true },
+            )
+        }
+        SettingsMenuLink(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.nexus_runtime_title)) },
+            subtitle = { Text(stringResource(R.string.nexus_runtime_subtitle)) },
+            onClick = { showNexusRuntime = true },
+        )
         SettingsMenuLink(
             colors = settingsTileColors(),
             title = { Text(text = stringResource(R.string.settings_emulation_orientations_title)) },

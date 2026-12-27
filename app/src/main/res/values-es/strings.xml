@@ -3811,4 +3811,11 @@
     <string name="nexus_support_refresh">Actualizar lecturas</string>
     <string name="nexus_support_export">Exportar informe</string>
     <string name="nexus_deals_link_failed">No se pudo abrir el enlace oficial de la oferta.</string>
+    <string name="nexus_runtime_title">NEXUS Runtime</string>
+    <string name="nexus_runtime_subtitle">Inventario local y gestores de motores</string>
+    <string name="nexus_runtime_scope">El inventario muestra perfiles de componentes locales detectados, no binarios verificados ni componentes incorporados. Su presencia no demuestra compatibilidad con un juego.</string>
+    <string name="nexus_runtime_failed">No se pudieron leer los perfiles locales.</string>
+    <string name="nexus_runtime_count">Perfiles detectados: %1$d</string>
+    <string name="nexus_runtime_empty">No se detectaron perfiles locales adicionales. Pueden existir componentes incorporados.</string>
+    <string name="nexus_runtime_refresh">Actualizar inventario</string>
 </resources>

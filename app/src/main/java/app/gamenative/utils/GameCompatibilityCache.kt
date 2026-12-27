@@ -8,11 +8,10 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 /**
- * Persistent cache for game compatibility responses with 7-day TTL.
+ * Persistent cache for game compatibility responses with 6-hour TTL and bounded retention.
  * Uses lazy expiration - checks expiration on access, not on load (optimizes performance).
  */
 object GameCompatibilityCache {
-    private const val CACHE_TTL_MS = 6 * 60 * 60 * 1000L // 6 hours
 
     private val inMemoryCache = mutableMapOf<String, GameCompatibilityService.GameCompatibilityResponse>()
     private val timestamps = mutableMapOf<String, Long>()
@@ -34,13 +33,15 @@ object GameCompatibilityCache {
 
         try {
             val cacheJson = PrefManager.gameCompatibilityCache
-            if (cacheJson.isEmpty() || cacheJson == "{}") {
+            if (cacheJson.isEmpty() || cacheJson == "{}" || cacheJson.length > NexusCompatibilityRetention.MAX_CACHE_CHARS) {
                 cacheLoaded = true
                 return
             }
 
-            val cacheMap = json.decodeFromString<Map<String, CachedCompatibilityResponse>>(cacheJson)
-                .filterValues { it.response.state != null }
+            val parsed = json.decodeFromString<Map<String, CachedCompatibilityResponse>>(cacheJson)
+                .filter { (name, entry) -> entry.response.state != null && entry.response.gameName == name }
+            val retained = NexusCompatibilityRetention.retainedKeys(parsed.mapValues { it.value.timestamp },System.currentTimeMillis())
+            val cacheMap = parsed.filterKeys { it in retained }
 
             // Load all entries into memory (no expiration check here - lazy expiration)
             // Store both response and timestamp for expiration checking
@@ -60,15 +61,22 @@ object GameCompatibilityCache {
     /**
      * Saves cache to persistent storage.
      */
+    private fun prune(now: Long) {
+        val keys = NexusCompatibilityRetention.retainedKeys(timestamps,now)
+        inMemoryCache.keys.retainAll(keys)
+        timestamps.keys.retainAll(keys)
+    }
+
     private fun saveCache() {
         try {
             val now = System.currentTimeMillis()
+            prune(now)
             val cacheMap = inMemoryCache.mapValues { (gameName, response) ->
                 val timestamp = timestamps[gameName] ?: now
                 CachedCompatibilityResponse(response, timestamp)
             }
             val cacheJson = json.encodeToString(cacheMap)
-            PrefManager.gameCompatibilityCache = cacheJson
+            PrefManager.gameCompatibilityCache = if (cacheJson.length <= NexusCompatibilityRetention.MAX_CACHE_CHARS) cacheJson else "{}"
             Timber.tag("GameCompatibilityCache").d("Saved ${cacheMap.size} entries to persistent storage")
         } catch (e: Exception) {
             Timber.tag("GameCompatibilityCache").e(e, "Failed to save cache to persistent storage")
@@ -88,7 +96,7 @@ object GameCompatibilityCache {
 
         // Lazy expiration check - only check when accessing
         val now = System.currentTimeMillis()
-        if (now - timestamp >= CACHE_TTL_MS) {
+        if (!NexusCompatibilityRetention.fresh(timestamp,now)) {
             // Expired - remove from cache
             inMemoryCache.remove(gameName)
             timestamps.remove(gameName)
@@ -106,6 +114,7 @@ object GameCompatibilityCache {
     fun cache(gameName: String, response: GameCompatibilityService.GameCompatibilityResponse) {
         loadCache()
         val now = System.currentTimeMillis()
+        if (gameName.isBlank() || gameName.length > 300 || response.gameName != gameName || response.state == null) return
         inMemoryCache[gameName] = response
         timestamps[gameName] = now
         saveCache()
@@ -119,8 +128,9 @@ object GameCompatibilityCache {
     fun cacheAll(responses: Map<String, GameCompatibilityService.GameCompatibilityResponse>) {
         loadCache()
         val now = System.currentTimeMillis()
-        inMemoryCache.putAll(responses)
-        responses.keys.forEach { gameName ->
+        val valid = responses.filter { (name, response) -> name.isNotBlank() && name.length <= 300 && response.gameName == name && response.state != null }
+        inMemoryCache.putAll(valid)
+        valid.keys.forEach { gameName ->
             timestamps[gameName] = now
         }
         saveCache()
