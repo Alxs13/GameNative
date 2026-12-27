@@ -434,6 +434,12 @@ object WorkshopManager {
                 return@filter true
             }
 
+            if (workshopContentDir.name.toIntOrNull() == IsaacAfterbirthWorkshop.APP_ID &&
+                IsaacAfterbirthWorkshop.payloadRoot(itemDir) == null) {
+                Timber.tag(TAG).w("Isaac Workshop payload incomplete for item ${item.publishedFileId}")
+                return@filter true
+            }
+
             // Check if the mod was updated on Steam since we downloaded it
             val savedTimestamp = runCatching { completeMarker.readText().trim().toLongOrNull() }.getOrNull()
             if (savedTimestamp != null && item.timeUpdated > savedTimestamp) {
@@ -4172,7 +4178,11 @@ object WorkshopManager {
         }
         onStatus?.invoke("Checking file types…")
         fixFileExtensions(workshopContentDir)
-        updateMarkerTimestamps(allItems, workshopContentDir)
+        // Isaac downloads already record their timestamp on successful transfer.
+        // Do not mark an older payload as updated after a failed or skipped transfer.
+        if (workshopContentDir.name.toIntOrNull() != IsaacAfterbirthWorkshop.APP_ID) {
+            updateMarkerTimestamps(allItems, workshopContentDir)
+        }
     }
 
     /** Configures mod symlinks for a given app. Public so callers don't duplicate the setup. */
@@ -4419,6 +4429,9 @@ object WorkshopManager {
 
                 if (items.isEmpty()) {
                     Timber.tag(TAG).i("Workshop download: no matching items for appId=$appId")
+                    if (appId == IsaacAfterbirthWorkshop.APP_ID) {
+                        configureLocalWorkshopContentForEnabledIds(context, appId, if (fetchResult.succeeded && fetchResult.isComplete) emptySet() else enabledIds)
+                    }
                     return@launch
                 }
 
