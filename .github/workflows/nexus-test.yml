@@ -5,6 +5,7 @@ on:
     paths:
       - 'app/**'
       - 'tools/build-nexus-test.sh'
+      - 'tools/test-nexus-regressions.sh'
       - 'tools/nexus-release-manifest.py'
       - 'tools/test-nexus-release-manifest.py'
       - '.github/workflows/nexus-test.yml'
@@ -44,19 +45,7 @@ jobs:
       - name: Build universal test APK
         run: bash tools/build-nexus-test.sh
       - name: NEXUS regression tests
-        run: |
-          bash ./gradlew --no-daemon --stacktrace :app:testModernDebugUnitTest \
-            --tests 'app.gamenative.mods.ModArchiveExtractorTest' \
-            --tests 'app.gamenative.mods.ModArchiveNamespaceGuardTest' \
-            --tests 'app.gamenative.powercontrol.NexusPreflightPolicyTest' \
-            --tests 'app.gamenative.optimize.NexusSessionAdviceTest' \
-            --tests 'app.gamenative.deals.NexusDealTest' \
-            --tests 'app.gamenative.connect.NexusRemoteServiceTest' \
-            --tests 'app.gamenative.inputcontrols.NexusStudioSearchTest' \
-            --tests 'app.gamenative.update.NexusUpdatePolicyTest' \
-            --tests 'app.gamenative.optimize.NexusBenchmarkTest' \
-            --tests 'app.gamenative.support.NexusSupportReportTest' \
-            --tests 'app.gamenative.utils.CloudSaveBackupManagerTest'
+        run: bash tools/test-nexus-regressions.sh
       - name: Verify APK
         run: |
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs dist/nexus-gaming-test.apk > dist/nexus-apk-signature.txt

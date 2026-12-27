@@ -8,6 +8,10 @@ internal class ModArchiveNamespaceGuard {
     private val entries = mutableMapOf<String, Node>()
 
     fun register(path: String, directory: Boolean) {
+        // Check before WindowsPathIdentity can trim or normalize ambiguous segments.
+        if (path.replace('\\', '/').split('/').any { it.isNotEmpty() && (it.endsWith(' ') || (it != "." && it.endsWith('.'))) }) {
+            throw IOException("Ambiguous Windows archive entry name")
+        }
         val segments = WindowsPathIdentity.relativeSegments(path)
             ?.takeIf { it.isNotEmpty() }
             ?: throw IOException("Unsafe archive entry name")

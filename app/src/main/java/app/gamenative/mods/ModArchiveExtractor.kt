@@ -393,7 +393,8 @@ object ModArchiveExtractor {
     private fun safeDestination(destination: File, rawName: String): File {
         if (
             rawName.length > MAX_RELATIVE_PATH_LENGTH ||
-            isUnsafeArchivePath(rawName)
+            isUnsafeArchivePath(rawName) ||
+            rawName.replace('\\', '/').split('/').any { it.isNotEmpty() && (it.endsWith(' ') || (it != "." && it.endsWith('.'))) }
         ) {
             throw IOException("Unsafe archive path: $rawName")
         }

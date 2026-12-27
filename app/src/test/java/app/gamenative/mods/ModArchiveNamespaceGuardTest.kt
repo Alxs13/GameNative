@@ -22,7 +22,7 @@ class ModArchiveNamespaceGuardTest {
         val g = ModArchiveNamespaceGuard()
         g.register("Data/a", false)
         assertTrue(runCatching { g.register("Data/a/b.txt", false) }.isFailure)
-        for (path in listOf("Data/CON.txt", "Data/a:stream", "Data/trailing.", "Data/../file", "/absolute")) {
+        for (path in listOf("Data/CON.txt", "Data/a:stream", "Data/trailing.", "Data/trailing ", "Data/ /file", "Data/../file", "/absolute")) {
             assertTrue(runCatching { ModArchiveNamespaceGuard().register(path, false) }.isFailure)
         }
     }

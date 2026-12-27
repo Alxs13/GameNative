@@ -1,0 +1,4 @@
+# Integrated beta validation
+The first integrated run 52128384403 compiled the APK but failed to resolve Robolectric nativeruntime-dist-compat 1.0.16 from Maven Central (HTTP 429) during regression testing. No integrated artifact was published. Regression checks remain mandatory. The test runner disables Gradle configuration cache for this invocation and uses bounded retries only for rate-limited dependency resolution. No alternate untrusted repository or skipped tests.
+
+This branch is the cumulative Android beta through Support. It does not include production commercial activation. The earlier validated Cloud artifact remains available independently. Android runtime testing, permanent release signing, actual admin database connectivity, payment integration and remote storage are outstanding.
