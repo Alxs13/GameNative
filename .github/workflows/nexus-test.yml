@@ -1,7 +1,7 @@
 name: NEXUS test APK
 on:
   push:
-    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud, nexus-integrated, nexus-studio, nexus-update-center, nexus-benchmark, nexus-support, nexus-release-candidate, nexus-runtime-compat, nexus-workshop, nexus-ai-lab]
+    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud, nexus-integrated, nexus-studio, nexus-update-center, nexus-benchmark, nexus-support, nexus-release-candidate, nexus-runtime-compat, nexus-workshop, nexus-ai-lab, nexus-streaming]
     paths:
       - 'app/**'
       - 'tools/build-nexus-test.sh'

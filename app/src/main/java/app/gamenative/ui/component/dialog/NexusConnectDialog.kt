@@ -84,6 +84,8 @@ fun NexusConnectDialog(
                 for (account in adapters) ConnectAccountRow(account.name,account.signedIn,account.available)
                 TextButton(onClick=onManageAccounts) { Text(stringResource(R.string.nexus_connect_manage)) }
                 HorizontalDivider()
+                NexusStreamingPanel(offline)
+                HorizontalDivider()
                 Text(stringResource(R.string.nexus_connect_remote), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.nexus_connect_remote_note), style = MaterialTheme.typography.bodySmall)
                 RemoteRow("Xbox Remote Play", R.string.nexus_connect_xbox_remote, !offline) { open(NexusRemoteService.XBOX_REMOTE) }

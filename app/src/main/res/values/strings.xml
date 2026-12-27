@@ -3954,4 +3954,19 @@
     <string name="nexus_ai_lab_evidence">Observations: %1$d · Sequential validation predictions: %2$d</string>
     <string name="nexus_ai_lab_mae">Historical mean absolute error: %1$.1f FPS · Previous-session baseline: %2$.1f FPS</string>
     <string name="nexus_ai_lab_scope">Local rolling-median model. Small retrospective sample; not a guarantee, confidence interval, or test of graphics settings. No automatic changes or upload.</string>
+    <string name="nexus_stream_title">NEXUS Streaming</string>
+    <string name="nexus_stream_scope">Open separate streaming clients. Pairing, encoding and playback take place in the selected app, not NEXUS. Network indicators are not latency or throughput tests.</string>
+    <string name="nexus_stream_network_unknown">Not verified</string>
+    <string name="nexus_stream_network_vpn">Active network: VPN</string>
+    <string name="nexus_stream_network_ethernet">Active network: Ethernet</string>
+    <string name="nexus_stream_network_wifi">Active network: Wi-Fi</string>
+    <string name="nexus_stream_network_cellular">Active network: cellular</string>
+    <string name="nexus_stream_metered">Metered network: streaming may consume significant data.</string>
+    <string name="nexus_stream_not_validated">Android has not validated Internet access. Local network play may still be possible.</string>
+    <string name="nexus_stream_installed">Launchable app detected</string>
+    <string name="nexus_stream_not_detected">Launchable app not detected</string>
+    <string name="nexus_stream_launch">Open client</string>
+    <string name="nexus_stream_get">View official store listing</string>
+    <string name="nexus_stream_launch_failed">Could not open selected client or store listing.</string>
+    <string name="nexus_stream_refresh">Refresh client and network status</string>
 </resources>

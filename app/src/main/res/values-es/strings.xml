@@ -3826,4 +3826,19 @@
     <string name="nexus_ai_lab_evidence">Observaciones: %1$d · Predicciones de validación secuencial: %2$d</string>
     <string name="nexus_ai_lab_mae">Error absoluto medio histórico: %1$.1f FPS · Referencia de sesión anterior: %2$.1f FPS</string>
     <string name="nexus_ai_lab_scope">Modelo local de mediana móvil. Muestra retrospectiva pequeña; no es garantía, intervalo de confianza ni prueba de ajustes gráficos. Sin cambios automáticos ni subida de datos.</string>
+    <string name="nexus_stream_title">NEXUS Streaming</string>
+    <string name="nexus_stream_scope">Abre clientes de streaming independientes. El emparejamiento, la codificación y la reproducción se realizan en la aplicación seleccionada, no en NEXUS. Los indicadores de red no miden latencia ni velocidad.</string>
+    <string name="nexus_stream_network_unknown">Sin verificar</string>
+    <string name="nexus_stream_network_vpn">Red activa: VPN</string>
+    <string name="nexus_stream_network_ethernet">Red activa: Ethernet</string>
+    <string name="nexus_stream_network_wifi">Red activa: Wi-Fi</string>
+    <string name="nexus_stream_network_cellular">Red activa: datos móviles</string>
+    <string name="nexus_stream_metered">Red medida: el streaming puede consumir muchos datos.</string>
+    <string name="nexus_stream_not_validated">Android no ha validado el acceso a Internet. El juego en red local podría funcionar.</string>
+    <string name="nexus_stream_installed">Aplicación ejecutable detectada</string>
+    <string name="nexus_stream_not_detected">No se detectó una aplicación ejecutable</string>
+    <string name="nexus_stream_launch">Abrir cliente</string>
+    <string name="nexus_stream_get">Ver ficha oficial de la tienda</string>
+    <string name="nexus_stream_launch_failed">No se pudo abrir el cliente o la ficha de la tienda.</string>
+    <string name="nexus_stream_refresh">Actualizar estado de clientes y red</string>
 </resources>

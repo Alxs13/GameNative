@@ -38,6 +38,9 @@
 
     <queries>
         <package android:name="com.android.vending" />
+        <package android:name="com.valvesoftware.steamlink" />
+        <package android:name="com.limelight" />
+        <package android:name="com.playstation.remoteplay" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />
