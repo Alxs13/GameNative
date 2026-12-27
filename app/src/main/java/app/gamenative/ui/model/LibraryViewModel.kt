@@ -591,6 +591,22 @@ class LibraryViewModel @Inject constructor(
         _state.update { it.copy(isOptionsPanelOpen = isOpen) }
     }
 
+    /** Enter the ordinary library, rather than bypassing its game launch checks. */
+    fun openHubLibrary(tab: LibraryTab, sort: SortOption?) {
+        searchDebounceJob?.cancel()
+        val target = if (tab in _state.value.visibleLibraryTabs) tab else LibraryTab.ALL
+        if (sort != null) {
+            PrefManager.librarySortOption = sort
+            PrefManager.shelfLibrarySortOption = sort
+        }
+        _state.update { state ->
+            state.copy(currentTab = target, searchQuery = "", isSearching = false,
+                currentSortOption = sort ?: state.currentSortOption)
+        }
+        onFilterApps(0)
+        loadEmptyStoreTab()
+    }
+
     fun onTabChanged(tab: LibraryTab) {
         if (tab !in _state.value.visibleLibraryTabs) return
         _state.update { it.copy(currentTab = tab) }

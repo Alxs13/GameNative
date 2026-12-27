@@ -2,6 +2,7 @@ package app.gamenative
 
 import android.content.Context
 import android.os.Build
+import app.gamenative.utils.NexusLogRedactor
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -60,7 +61,7 @@ class CrashHandler(
                     log.append(line).append("\n")
                 }
 
-                log.toString()
+                NexusLogRedactor.redact(log.toString())
             } catch (e: Exception) {
                 "Failed to capture logs: ${e.message}"
             } finally {
@@ -135,7 +136,7 @@ class CrashHandler(
                 appendLine(recentLogcat)
             }
 
-            File(crashFileDir, "pluvia_crash_$timestamp.txt").writeText(crashReport)
+            File(crashFileDir, "pluvia_crash_$timestamp.txt").writeText(NexusLogRedactor.redact(crashReport))
 
             cleanupOldCrashFiles()
         } catch (e: Throwable) {

@@ -42,6 +42,8 @@ fun NexusWelcomeHub(
     onContinue: () -> Unit,
     onLibrary: () -> Unit,
     onDownloads: () -> Unit,
+    onRecent: () -> Unit,
+    onFavorites: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -77,6 +79,10 @@ fun NexusWelcomeHub(
                     OutlinedButton(onClick = onDownloads, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.destination_downloads)) }
                     OutlinedButton(onClick = onSettings, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_text)) }
                 }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onRecent, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.nexus_hub_recent)) }
+                    OutlinedButton(onClick = onFavorites, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.tab_favorites)) }
+                }
                 Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceVariant) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.nexus_hub_device), style = MaterialTheme.typography.titleMedium)
@@ -93,6 +99,7 @@ fun NexusWelcomeHub(
                         Text(stringResource(R.string.nexus_hub_dev_notice), style = MaterialTheme.typography.labelMedium, color = colors.primary)
                     }
                 }
+                NexusDeviceHealthCard()
                 NexusConnectHub()
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.nexus_hub_startup), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

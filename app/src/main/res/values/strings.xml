@@ -3887,4 +3887,13 @@
     <string name="nexus_connect_setup">Official setup guide</string>
     <string name="nexus_connect_error">Could not open the official service. Check installed apps and your browser.</string>
     <string name="nexus_connect_disclosure">External official services. NEXUS does not link console accounts or transmit the stream itself. Availability and subscriptions depend on each provider.</string>
+    <string name="nexus_hub_recent">Recent games</string>
+    <string name="nexus_health_battery">Battery: %1$s</string>
+    <string name="nexus_health_memory">Available memory: %1$s</string>
+    <string name="nexus_health_thermal">Thermal status: %1$s</string>
+    <string name="nexus_health_normal">Normal / light</string>
+    <string name="nexus_health_moderate">Moderate</string>
+    <string name="nexus_health_high">High or severe</string>
+    <string name="nexus_health_warning">Consider lowering graphics or stopping the game to let your device cool.</string>
+    <string name="nexus_health_local">Live Android device readings. No upload by this panel.</string>
 </resources>

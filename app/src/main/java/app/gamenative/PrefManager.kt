@@ -2170,7 +2170,7 @@ object PrefManager {
 
     private val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
     var usageAnalyticsEnabled: Boolean
-        get() = getPref(USAGE_ANALYTICS_ENABLED, true)
+        get() = getPref(USAGE_ANALYTICS_ENABLED, false)
         set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
 
     // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the

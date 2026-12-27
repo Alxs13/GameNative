@@ -3759,4 +3759,13 @@
     <string name="nexus_connect_setup">Guía oficial de configuración</string>
     <string name="nexus_connect_error">No se pudo abrir el servicio oficial. Revisa tus aplicaciones y navegador.</string>
     <string name="nexus_connect_disclosure">Servicios oficiales externos. NEXUS no vincula cuentas de consola ni transmite el juego por sí mismo. Disponibilidad y suscripciones dependen de cada proveedor.</string>
+    <string name="nexus_hub_recent">Juegos recientes</string>
+    <string name="nexus_health_battery">Batería: %1$s</string>
+    <string name="nexus_health_memory">Memoria disponible: %1$s</string>
+    <string name="nexus_health_thermal">Estado térmico: %1$s</string>
+    <string name="nexus_health_normal">Normal / leve</string>
+    <string name="nexus_health_moderate">Moderado</string>
+    <string name="nexus_health_high">Elevado o severo</string>
+    <string name="nexus_health_warning">Considera reducir los gráficos o dejar de jugar para que el equipo se enfríe.</string>
+    <string name="nexus_health_local">Lecturas reales de Android. Este panel no envía datos.</string>
 </resources>

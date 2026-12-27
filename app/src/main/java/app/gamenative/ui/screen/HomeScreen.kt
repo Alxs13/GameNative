@@ -20,6 +20,9 @@ import app.gamenative.ui.component.barBlurSource
 import app.gamenative.ui.component.rememberBarBlurState
 import app.gamenative.ui.enums.HomeDestination
 import app.gamenative.ui.model.HomeViewModel
+import app.gamenative.ui.model.LibraryViewModel
+import app.gamenative.ui.enums.LibraryTab
+import app.gamenative.ui.enums.SortOption
 import app.gamenative.ui.screen.downloads.HomeDownloadsScreen
 import app.gamenative.ui.screen.library.HomeLibraryScreen
 import app.gamenative.ui.theme.PluviaTheme
@@ -42,6 +45,7 @@ fun HomeScreen(
 ) {
     val homeState by viewModel.homeState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val libraryViewModel: LibraryViewModel = hiltViewModel()
     val hubOverride by viewModel.hubVisibility.collectAsStateWithLifecycle()
     val showHub = hubOverride ?: NexusHubPreferences.enabled(context)
 
@@ -64,10 +68,21 @@ fun HomeScreen(
                 onContinue = { viewModel.setHubVisible(false) },
                 onLibrary = { viewModel.onDestination(HomeDestination.Library); viewModel.setHubVisible(false) },
                 onDownloads = { viewModel.onDestination(HomeDestination.Downloads); viewModel.setHubVisible(false) },
+                onRecent = {
+                    libraryViewModel.openHubLibrary(LibraryTab.ALL, SortOption.RECENTLY_PLAYED)
+                    viewModel.onDestination(HomeDestination.Library)
+                    viewModel.setHubVisible(false)
+                },
+                onFavorites = {
+                    libraryViewModel.openHubLibrary(LibraryTab.FAVORITES, null)
+                    viewModel.onDestination(HomeDestination.Library)
+                    viewModel.setHubVisible(false)
+                },
                 onSettings = { viewModel.setHubVisible(false); onNavigateRoute(PluviaScreen.Settings.route) },
             )
         } else when (homeState.currentDestination) {
             HomeDestination.Library -> HomeLibraryScreen(
+                viewModel = libraryViewModel,
                 onClickPlay = onClickPlay,
                 onTestGraphics = onTestGraphics,
                 onPlayWithDiagnostics = onPlayWithDiagnostics,
