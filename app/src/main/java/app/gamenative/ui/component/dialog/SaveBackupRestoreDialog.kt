@@ -1,6 +1,10 @@
 package app.gamenative.ui.component.dialog
 
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +53,21 @@ fun SaveBackupRestoreDialog(
     var selectedIndex by remember(backups) { mutableIntStateOf(0) }
     var confirming by remember { mutableStateOf(false) }
     val selected = backups.getOrNull(selectedIndex) ?: backups.first()
+    val scope = rememberCoroutineScope()
+    var exportSelection by remember { mutableStateOf<CloudSaveBackupManager.SaveBackup?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    var exportResult by remember { mutableStateOf<Boolean?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val snapshot = exportSelection
+        exportSelection = null
+        if (uri != null && snapshot != null) {
+            exporting = true
+            scope.launch {
+                try { exportResult = CloudSaveBackupManager.exportArchive(context, snapshot, uri) }
+                finally { exporting = false }
+            }
+        }
+    }
 
     if (confirming) {
         MessageDialog(
@@ -72,7 +91,7 @@ fun SaveBackupRestoreDialog(
 
     ThemedAlertDialog(
         defaultFocus = DialogDefaultFocus.None,
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!exporting && exportSelection == null) onDismiss() },
         title = { Text(text = stringResource(R.string.save_backup_restore_dialog_title)) },
         text = {
             Column(modifier = Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
@@ -91,7 +110,7 @@ fun SaveBackupRestoreDialog(
                                 selected = index == selectedIndex,
                                 role = Role.RadioButton,
                                 shape = PluviaTheme.shape(8.dp),
-                                onClick = { selectedIndex = index },
+                                onClick = { if (!exporting && exportSelection == null) selectedIndex = index },
                             )
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -124,15 +143,29 @@ fun SaveBackupRestoreDialog(
                         }
                     }
                 }
+                Text(stringResource(R.string.nexus_vault_export_desc), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+                RingTextButton(enabled = !exporting && exportSelection == null, onClick = {
+                    exportSelection = selected
+                    exportResult = null
+                    runCatching { exportLauncher.launch("NEXUS-save-${selected.createdAt}.zip") }.onFailure {
+                        exportSelection = null
+                        exportResult = false
+                    }
+                }) { Text(stringResource(if (exporting) R.string.nexus_vault_exporting else R.string.nexus_vault_export)) }
+                exportResult?.let { success ->
+                    Text(stringResource(if (success) R.string.nexus_vault_export_ok else R.string.nexus_vault_export_error),
+                        color = if (success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(12.dp))
+                }
             }
         },
         confirmButton = {
-            RingTextButton(onClick = { confirming = true }) {
+            RingTextButton(enabled = !exporting && exportSelection == null, onClick = { confirming = true }) {
                 Text(text = stringResource(R.string.save_backup_restore_button))
             }
         },
         dismissButton = {
-            RingTextButton(onClick = onDismiss) {
+            RingTextButton(enabled = !exporting && exportSelection == null, onClick = onDismiss) {
                 Text(text = stringResource(R.string.cancel))
             }
         },

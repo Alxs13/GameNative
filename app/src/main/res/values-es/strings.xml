@@ -3774,4 +3774,16 @@
     <string name="nexus_offers_usd">US$%1$s · referencia de CheapShark; el precio local puede variar.</string>
     <string name="nexus_offers_epic">Promoción gratuita temporal. Confirma disponibilidad y plazo en Epic.</string>
     <string name="nexus_offers_open">Ver oferta</string>
+    <string name="nexus_vault_export">Exportar ZIP</string>
+    <string name="nexus_vault_exporting">Exportando…</string>
+    <string name="nexus_vault_export_desc">Guarda una copia fuera de NEXUS antes de desinstalar. El ZIP sirve para recuperación manual, no para importar automáticamente. Mantenlo privado.</string>
+    <string name="nexus_vault_export_ok">Archivo exportado a la ubicación seleccionada.</string>
+    <string name="nexus_vault_export_error">No se pudo verificar la exportación. El destino podría contener un archivo parcial.</string>
+    <string name="nexus_storage_reading">Consultando almacenamiento…</string>
+    <string name="nexus_storage_free_total">Espacio libre: %1$s de %2$s</string>
+    <string name="nexus_storage_backups">Respaldos locales de partidas: %1$s</string>
+    <string name="nexus_storage_cache">Caché de la aplicación: %1$s</string>
+    <string name="nexus_storage_partial">Algunos tamaños son mínimos estimados porque el análisis es limitado.</string>
+    <string name="nexus_storage_explain">Vista de solo lectura del almacenamiento interno. Estas categorías no incluyen todos los archivos de juegos.</string>
+    <string name="nexus_storage_refresh">Actualizar almacenamiento</string>
 </resources>

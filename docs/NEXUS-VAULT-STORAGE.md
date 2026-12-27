@@ -1,0 +1,4 @@
+# NEXUS Vault and Storage
+The existing per-game internal cloud-save backups can now be exported as ZIP through Android CreateDocument. Only a known backup archive is exported; the private absolute-path sidecar is not exported. This is a manual recovery copy, not a complete game/identity backup or automatic import. Verify saves and archive contents before uninstalling. A failed copy can leave a partial destination file. No deletion of games, caches or saves is performed.
+Hub reports filesystem capacity/free space and bounded read-only estimates of app cache and internal save backup directories. Symlinks are not followed. Estimates may exclude files and do not represent total per-game storage.
+Next: portable restore with explicit destination mapping, archive integrity checks, rollback, save manifests and device tests. General mod safe mode needs reversible per-game routing; do not delete manual mods or change subscriptions.

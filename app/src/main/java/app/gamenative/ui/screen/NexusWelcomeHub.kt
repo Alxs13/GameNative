@@ -101,6 +101,7 @@ fun NexusWelcomeHub(
                 }
                 NexusOffersControl()
                 NexusDeviceHealthCard()
+                NexusStorageCard()
                 NexusConnectHub()
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.nexus_hub_startup), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

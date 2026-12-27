@@ -3902,4 +3902,16 @@
     <string name="nexus_offers_usd">US$%1$s · reference price via CheapShark; local price may differ.</string>
     <string name="nexus_offers_epic">Limited-time free promotion. Confirm eligibility and end time in Epic.</string>
     <string name="nexus_offers_open">View offer</string>
+    <string name="nexus_vault_export">Export ZIP</string>
+    <string name="nexus_vault_exporting">Exporting…</string>
+    <string name="nexus_vault_export_desc">Save a portable copy outside NEXUS before uninstalling. The ZIP is for manual recovery, not automatic import. Keep it private.</string>
+    <string name="nexus_vault_export_ok">Archive exported to the selected location.</string>
+    <string name="nexus_vault_export_error">Export could not be verified. The destination may contain a partial file.</string>
+    <string name="nexus_storage_reading">Checking storage…</string>
+    <string name="nexus_storage_free_total">Free space: %1$s of %2$s</string>
+    <string name="nexus_storage_backups">Local save backups: %1$s</string>
+    <string name="nexus_storage_cache">Application cache: %1$s</string>
+    <string name="nexus_storage_partial">Some sizes are lower bounds because the scan is limited.</string>
+    <string name="nexus_storage_explain">Read-only overview of internal storage. These categories do not include all game files.</string>
+    <string name="nexus_storage_refresh">Refresh storage</string>
 </resources>

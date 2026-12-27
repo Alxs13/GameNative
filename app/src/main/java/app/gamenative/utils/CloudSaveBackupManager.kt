@@ -1,6 +1,7 @@
 package app.gamenative.utils
 
 import android.content.Context
+import android.net.Uri
 import app.gamenative.PrefManager
 import java.io.File
 import java.io.IOException
@@ -145,6 +146,34 @@ object CloudSaveBackupManager {
     } catch (e: Exception) {
         Timber.tag(TAG).w(e, "Listing save backups failed for $provider/$gameId")
         emptyList()
+    }
+
+    /** Export only a known internal backup ZIP to a document explicitly selected by the user.
+     * The private sidecar contains absolute paths and is deliberately not exported.
+     * This is a portable manual recovery archive, not an automatic cross-device restore.
+     */
+    suspend fun exportArchive(context: Context, backup: SaveBackup, destination: Uri): Boolean = lock.withLock {
+        withContext(Dispatchers.IO) {
+            try {
+                if (destination.scheme != "content") return@withContext false
+                val root = gameDir(context, backup.provider, backup.gameId).canonicalFile
+                val source = backup.file
+                if (Files.isSymbolicLink(source.toPath()) || source.canonicalFile.parentFile != root ||
+                    !source.isFile || !source.name.endsWith(ZIP_EXT)) return@withContext false
+                if (readBackups(root, backup.provider, backup.gameId).none { it.first.file.canonicalFile == source.canonicalFile }) return@withContext false
+                val expected = source.length()
+                val output = context.contentResolver.openOutputStream(destination, "w") ?: return@withContext false
+                val copied = output.use { out ->
+                    Files.newInputStream(source.toPath(), LinkOption.NOFOLLOW_LINKS).use { it.copyTo(out) }
+                }
+                copied == expected
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.tag(TAG).w("Save archive export failed")
+                false
+            }
+        }
     }
 
     /** Takes a PRE_RESTORE backup of the current state first, then replaces the current save set with the backup's contents. */
