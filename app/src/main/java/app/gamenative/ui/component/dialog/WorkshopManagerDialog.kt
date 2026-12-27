@@ -83,6 +83,7 @@ import app.gamenative.ui.theme.ThemedDialogSurface
 import app.gamenative.utils.StorageUtils
 import app.gamenative.workshop.WorkshopItem
 import app.gamenative.workshop.WorkshopManager
+import app.gamenative.workshop.WorkshopPathSafety
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +138,7 @@ fun WorkshopManagerDialog(
             val result = withContext(Dispatchers.IO) {
                 WorkshopManager.getSubscribedItems(gameId, steamClient, steamId)
             }
-            if (result.succeeded && (gameId != 250900 || result.isComplete)) {
+            if (result.succeeded && result.isComplete) {
                 workshopItems.addAll(result.items.sortedBy { it.title.lowercase() })
                 // Pre-check items that are currently enabled
                 result.items.forEach { item ->
@@ -157,7 +158,7 @@ fun WorkshopManagerDialog(
                     .filterTo(mutableSetOf()) { WorkshopManager.isLocalWorkshopReady(gameId, cache, it) }
             }
             readyIds = ids
-            if (gameId == 250900 && fetchFailed && ids.isNotEmpty()) {
+            if (fetchFailed && ids.isNotEmpty()) {
                 val cached = withContext(Dispatchers.IO) { WorkshopManager.localWorkshopItemsForEnabledIds(gameId, ids, cache) }
                 workshopItems.addAll(cached)
                 // Preserve unavailable selections while disconnected.
@@ -640,6 +641,8 @@ private fun FolderPickerDialog(
     var currentRootLabel by remember { mutableStateOf("") }
     var subDirs by remember { mutableStateOf<List<File>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
+    var folderError by remember { mutableStateOf(false) }
+    val permittedRoots = remember(gameRootDir, winePrefix) { WorkshopManager.permittedModRoots(gameRootDir, winePrefix) }
 
     LaunchedEffect(currentDir) {
         val dir = currentDir
@@ -924,6 +927,18 @@ private fun FolderPickerDialog(
                     }
                 }
 
+                if (folderError) {
+                    Text(stringResource(R.string.nexus_workshop_path_error), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
+                }
+                currentDir?.let { parent ->
+                    if (WorkshopPathSafety.permitted(File(parent, "mods"), permittedRoots)) {
+                        RingTextButton(onClick = {
+                            val created = WorkshopPathSafety.createModsFolder(parent, permittedRoots)
+                            if (created == null) folderError = true else onSelect(created.absolutePath)
+                        }) { Text(stringResource(R.string.nexus_workshop_create_folder)) }
+                        Text(stringResource(R.string.nexus_workshop_folder_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    }
+                }
                 // ── Footer ──────────────────────────────────────────
                 HorizontalDivider(
                     thickness = 0.5.dp,
@@ -947,7 +962,7 @@ private fun FolderPickerDialog(
                     if (currentDir != null) {
                         RingButton(
                             onClick = {
-                                currentDir?.absolutePath?.let { onSelect(it) }
+                                currentDir?.let { if (WorkshopPathSafety.permitted(it, permittedRoots)) onSelect(it.absolutePath) else folderError = true }
                             },
                             modifier = Modifier.padding(start = 8.dp),
                         ) {

@@ -1743,7 +1743,7 @@ object WorkshopManager {
         winePrefix: String,
         gameName: String,
     ) {
-        val workshopBase = workshopContentDir.parentFile ?: workshopContentDir
+        val workshopBase = workshopContentDir
 
         // Phase 1: Clean gbe_fork steam_settings/mods/ symlinks
         val dllNames = setOf(
@@ -1925,13 +1925,13 @@ object WorkshopManager {
         path.contains("/workshop/content/")
 
     private fun isWorkshopPayloadFile(file: File): Boolean =
-        file.isFile &&
+        file.isFile && !Files.isSymbolicLink(file.toPath()) &&
             !file.name.startsWith(".") &&
             !file.name.startsWith("preview.", ignoreCase = true) &&
             !hasSteamSettingsSegment(pathKey(file))
 
     private fun shouldEnterWorkshopPayloadDir(root: File, dir: File): Boolean =
-        dir == root || (!dir.name.startsWith(".") && !hasSteamSettingsSegment(pathKey(dir)))
+        !Files.isSymbolicLink(dir.toPath()) && (dir == root || (!dir.name.startsWith(".") && !hasSteamSettingsSegment(pathKey(dir))))
 
     private fun workshopPayloadFiles(itemDir: File): Sequence<File> =
         itemDir.walkTopDown()
@@ -2609,12 +2609,34 @@ object WorkshopManager {
         }
     }
 
+    fun permittedModRoots(gameRootDir: File?, winePrefix: String): List<File> = buildList {
+        if (gameRootDir?.isDirectory == true) add(gameRootDir)
+        if (winePrefix.isNotBlank()) {
+            val prefix = File(winePrefix)
+            listOf(documentsDir(winePrefix), appDataRoaming(winePrefix), appDataLocal(winePrefix), appDataLocalLow(winePrefix))
+                .filter { WorkshopPathSafety.inside(it, prefix) }.forEach { add(it) }
+        }
+    }
+
+    private fun restrictDetectedStrategy(result: WorkshopModPathDetector.DetectionResult, roots: List<File>): WorkshopModPathDetector.DetectionResult {
+        val strategy = result.strategy
+        val safe = when (strategy) {
+            is WorkshopModPathStrategy.SymlinkIntoDir -> strategy.targetDirs.filter { WorkshopPathSafety.permitted(it, roots) }
+                .let { if (it.isEmpty()) WorkshopModPathStrategy.Standard else strategy.copy(targetDirs = it) }
+            is WorkshopModPathStrategy.CopyIntoDir -> strategy.targetDirs.filter { WorkshopPathSafety.permitted(it, roots) }
+                .let { if (it.isEmpty()) WorkshopModPathStrategy.Standard else strategy.copy(targetDirs = it) }
+            WorkshopModPathStrategy.Standard -> strategy
+        }
+        return if (safe == strategy) result else result.copy(strategy = safe, reason = "Restricted to game-owned mod paths")
+    }
+
     private fun getOrDetectStrategy(
         gameRootDir: File,
         winePrefix: String,
         gameName: String,
     ): WorkshopModPathDetector.DetectionResult {
-        loadCachedStrategy(gameRootDir)?.let { return it }
+        val roots = permittedModRoots(gameRootDir, winePrefix)
+        loadCachedStrategy(gameRootDir)?.let { return restrictDetectedStrategy(it, roots) }
         val detector = WorkshopModPathDetector()
         val result = detector.detect(
             gameInstallDir = gameRootDir,
@@ -2625,8 +2647,9 @@ object WorkshopManager {
             documentsDir = documentsDir(winePrefix),
             gameName = gameName,
         )
-        saveStrategyCache(gameRootDir, result)
-        return result
+        val safe = restrictDetectedStrategy(result, roots)
+        saveStrategyCache(gameRootDir, safe)
+        return safe
     }
 
     /**
@@ -2688,29 +2711,15 @@ object WorkshopManager {
         }
         val modDirs = workshopContentDir.listFiles()
             ?.filter { dir ->
-                dir.isDirectory && dir.name.toLongOrNull() != null &&
+                dir.isDirectory && !Files.isSymbolicLink(dir.toPath()) && dir.name.toLongOrNull() != null &&
                     (enabledIdSet == null || dir.name in enabledIdSet) &&
+                    (enabledIdSet == null || isLocalWorkshopReady(appId, workshopContentDir, dir.name.toLong())) &&
                     dir.listFiles()?.any { f ->
                         !f.name.startsWith(".") && (f.isFile || f.isDirectory)
                     } == true
             }
 
-        // Delete content directories for mods no longer in the enabled set.
-        // This reclaims disk space and prevents stale mods from appearing
-        // if the game scans the filesystem independently.
-        if (enabledIdSet != null) {
-            workshopContentDir.listFiles()?.forEach { dir ->
-                if (dir.isDirectory && dir.name.toLongOrNull() != null &&
-                    dir.name !in enabledIdSet
-                ) {
-                    Timber.tag(TAG).i("Removing deselected mod content: ${dir.name}")
-                    dir.deleteRecursively()
-                    deleteItemState(dir)
-                    // Also remove .partial sibling if present
-                    File(workshopContentDir, "${dir.name}.partial").deleteRecursively()
-                }
-            }
-        }
+        // Preserve downloaded payloads. Selection affects exposure, not the download cache.
 
         if (appId == ONI_APP_ID && winePrefix.isNotEmpty()) {
             configureOniWorkshopMods(winePrefix, workshopContentDir, modDirs.orEmpty(), items)
@@ -2768,6 +2777,10 @@ object WorkshopManager {
         }
         if (useManualModPath) {
             val targetDir = File(effectiveWorkshopModPath)
+            if (!WorkshopPathSafety.permitted(targetDir, permittedModRoots(gameRootDir, winePrefix))) {
+                Timber.tag(TAG).w("Rejected Workshop destination outside permitted game roots")
+                return
+            }
 
             // ── Clean ALL workshop symlinks from every possible location ─────
             // When switching from one manual path to another (e.g. LocalLow→Local),
@@ -2789,9 +2802,7 @@ object WorkshopManager {
                             else entry.toPath().parent.resolve(linkTarget)
                             val resolvedStr = runCatching { resolved.toRealPath().toString() }
                                 .getOrElse { resolved.normalize().toAbsolutePath().toString() }
-                            if (resolvedStr.contains("workshop/content/") ||
-                                resolvedStr.startsWith(workshopContentAbs)
-                            ) {
+                            if (WorkshopPathSafety.ownedLink(entry, workshopContentDir)) {
                                 Files.deleteIfExists(entry.toPath())
                             }
                         } catch (_: Exception) { }
@@ -2851,9 +2862,7 @@ object WorkshopManager {
                                 else entry.toPath().parent.resolve(linkTarget)
                                 val resolvedStr = runCatching { resolved.toRealPath().toString() }
                                     .getOrElse { resolved.normalize().toAbsolutePath().toString() }
-                                if (resolvedStr.contains("workshop/content/") ||
-                                    resolvedStr.startsWith(workshopContentAbs)
-                                ) {
+                                if (WorkshopPathSafety.ownedLink(entry, workshopContentDir)) {
                                     Files.deleteIfExists(entry.toPath())
                                 }
                             } catch (_: Exception) { }
@@ -4085,7 +4094,7 @@ object WorkshopManager {
         enabledIds
             .mapNotNull { itemId ->
                 val itemDir = File(workshopContentDir, itemId.toString())
-                if (!itemDir.isDirectory) return@mapNotNull null
+                if (!isLocalWorkshopReady(appId, workshopContentDir, itemId)) return@mapNotNull null
 
                 val payloads = workshopPayloadFiles(itemDir).toList()
                 if (payloads.isEmpty()) return@mapNotNull null
@@ -4117,36 +4126,19 @@ object WorkshopManager {
             val custom = runCatching { ContainerUtils.getContainer(context, "STEAM_$appId").getExtra("workshopModPath", "") }.getOrDefault("")
             if (custom.isBlank() && syncIsaacLocal(File(SteamService.getAppDirPath(appId)), prefix, getWorkshopContentDir(prefix, appId), enabledIds)) return true
         }
+        if (!SteamService.isAppInstalled(appId)) return false
         if (enabledIds.isEmpty()) {
-            if (isSlayTheSpire) {
-                cleanupDisabledWorkshopArtifactsForApp(context, appId)
-            } else if (isOni) {
-                val winePrefix = getContainerWinePrefix(context, appId)
-                configureSymlinksForApp(
-                    context,
-                    appId,
-                    emptyList(),
-                    winePrefix,
-                    getWorkshopContentDir(winePrefix, appId),
-                )
-            }
-            return false
+            cleanupDisabledWorkshopArtifactsForApp(context, appId)
+            return true
         }
-
         val winePrefix = getContainerWinePrefix(context, appId)
         val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
         val items = localWorkshopItemsForEnabledIds(appId, enabledIds, workshopContentDir)
         if (items.isEmpty()) {
-            Timber.tag(TAG).w("No local Workshop payloads found for appId=$appId")
-            if (isSlayTheSpire) {
-                cleanupDisabledWorkshopArtifactsForApp(context, appId)
-            } else if (isOni) {
-                configureSymlinksForApp(context, appId, emptyList(), winePrefix, workshopContentDir)
-            }
+            Timber.tag(TAG).w("No verified local Workshop payloads for appId=$appId")
             return false
         }
-
-        runPostProcessing(null, items, workshopContentDir)
+        // Offline re-exposure does not re-extract or restamp cached files.
         configureSymlinksForApp(context, appId, items, winePrefix, workshopContentDir)
         Timber.tag(TAG).i(
             "Configured ${items.size} local Workshop item(s) for appId=$appId without remote fetch"
@@ -4178,11 +4170,7 @@ object WorkshopManager {
         }
         onStatus?.invoke("Checking file types…")
         fixFileExtensions(workshopContentDir)
-        // Isaac downloads already record their timestamp on successful transfer.
-        // Do not mark an older payload as updated after a failed or skipped transfer.
-        if (workshopContentDir.name.toIntOrNull() != IsaacAfterbirthWorkshop.APP_ID) {
-            updateMarkerTimestamps(allItems, workshopContentDir)
-        }
+        // Successful downloads record their own timestamp. Never mark failed or skipped downloads as updated.
     }
 
     /** Configures mod symlinks for a given app. Public so callers don't duplicate the setup. */
@@ -4193,6 +4181,11 @@ object WorkshopManager {
         winePrefix: String,
         workshopContentDir: File,
     ) {
+        if (!SteamService.isAppInstalled(appId)) return
+        if (items.isEmpty()) {
+            cleanupDisabledWorkshopArtifactsForApp(context, appId)
+            return
+        }
         val gameRootDir = File(SteamService.getAppDirPath(appId))
         val gameName = SteamService.getAppInfoOf(appId)?.name ?: ""
         val compatibilityOverride = WorkshopCompatibilityRegistry.get(
@@ -4352,8 +4345,7 @@ object WorkshopManager {
             }
             val resolvedPath = runCatching { resolved.toRealPath().toString() }
                 .getOrElse { resolved.normalize().toAbsolutePath().toString() }
-            resolvedPath.contains("workshop/content/") ||
-                resolvedPath.startsWith(workshopContentDir.absolutePath)
+            WorkshopPathSafety.ownedLink(entry, workshopContentDir)
         }.getOrDefault(false)
     }
 
@@ -4429,9 +4421,7 @@ object WorkshopManager {
 
                 if (items.isEmpty()) {
                     Timber.tag(TAG).i("Workshop download: no matching items for appId=$appId")
-                    if (appId == IsaacAfterbirthWorkshop.APP_ID) {
-                        configureLocalWorkshopContentForEnabledIds(context, appId, if (fetchResult.succeeded && fetchResult.isComplete) emptySet() else enabledIds)
-                    }
+                    configureLocalWorkshopContentForEnabledIds(context, appId, if (fetchResult.succeeded && fetchResult.isComplete) emptySet() else enabledIds)
                     return@launch
                 }
 
@@ -4454,13 +4444,11 @@ object WorkshopManager {
                 val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
 
                 // Clean up mods that were deselected
-                if (appId == IsaacAfterbirthWorkshop.APP_ID && (!fetchResult.succeeded || !fetchResult.isComplete)) {
+                if (!fetchResult.succeeded || !fetchResult.isComplete) {
                     configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
                     return@launch
                 }
-                if (fetchResult.isComplete && appId != IsaacAfterbirthWorkshop.APP_ID) {
-                    cleanupUnsubscribedItems(items, workshopContentDir)
-                }
+                // Keep the cache on ordinary selection and sync operations.
 
                 val itemsToSync = getItemsNeedingSync(items, workshopContentDir)
                 if (itemsToSync.isEmpty()) {
@@ -4578,9 +4566,7 @@ object WorkshopManager {
         val steamClient = SteamService.instance?.steamClient
         val steamId = SteamService.userSteamId
         if (steamClient == null || steamId == null) {
-            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID || appId == IsaacAfterbirthWorkshop.APP_ID) {
-                configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
-            }
+            configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
             return null
         }
 
@@ -4588,9 +4574,7 @@ object WorkshopManager {
 
         if (!fetchResult.succeeded || !fetchResult.isComplete) {
             Timber.tag(TAG).w("Workshop fetch incomplete/failed for appId=$appId; skipping update check")
-            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID || appId == IsaacAfterbirthWorkshop.APP_ID) {
-                configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
-            }
+            configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
             return null
         }
 
@@ -4598,26 +4582,17 @@ object WorkshopManager {
 
         val winePrefix = getContainerWinePrefix(context, appId)
 
-        if (items.isEmpty() && appId == IsaacAfterbirthWorkshop.APP_ID) {
-            configureLocalWorkshopContentForEnabledIds(context, appId, emptySet())
-            return null
-        }
         if (items.isEmpty()) {
-            val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
-            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID) {
-                cleanupDisabledWorkshopArtifactsForApp(context, appId)
-            } else {
-                configureSymlinksForApp(context, appId, emptyList(), winePrefix, workshopContentDir)
-            }
+            configureLocalWorkshopContentForEnabledIds(context, appId, emptySet())
             return null
         }
 
         val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
 
-        if (appId != IsaacAfterbirthWorkshop.APP_ID) cleanupUnsubscribedItems(items, workshopContentDir)
+        // Preserve cached downloads when changing the active set.
 
         val itemsToSync = getItemsNeedingSync(items, workshopContentDir)
-        if (appId == IsaacAfterbirthWorkshop.APP_ID && itemsToSync.isNotEmpty()) {
+        if (itemsToSync.isNotEmpty()) {
             return WorkshopUpdateCheck(itemsToSync, items, workshopContentDir, winePrefix, itemsToSync.sumOf { it.fileSizeBytes })
         }
         if (itemsToSync.isEmpty()) {
@@ -4627,60 +4602,7 @@ object WorkshopManager {
             return null
         }
 
-        Timber.tag(TAG).i(
-            "[UpdateCheck] ${itemsToSync.size}/${items.size} items flagged as needing sync"
-        )
-
-        // Items flagged as "needing sync" may already have downloaded content
-        // if the Steam API returned slightly different timeUpdated values
-        // between the save-handler fetch and this launch-time fetch. Verify
-        // that each item truly lacks content before prompting for re-download.
-        val trulyMissing = itemsToSync.filter { item ->
-            val itemDir = File(workshopContentDir, item.publishedFileId.toString())
-            val marker = completeMarkerOf(itemDir)
-            val markerExists = marker.exists()
-            val hasContent = itemDir.listFiles()?.any { !it.name.startsWith(".") } == true
-            val needsYomiZipRestore = needsYomiWorkshopZipRestore(item, itemDir)
-            val isMissing = !markerExists || !hasContent || needsYomiZipRestore
-            Timber.tag(TAG).d(
-                "[UpdateCheck] Item ${item.publishedFileId} '${item.title}': " +
-                    "marker=$markerExists, hasContent=$hasContent, " +
-                    "needsYomiZipRestore=$needsYomiZipRestore, " +
-                    "dirExists=${itemDir.exists()}, isMissing=$isMissing"
-            )
-            isMissing
-        }
-
-        if (trulyMissing.isEmpty()) {
-            // All items have content — timestamp mismatch from API, not a real update.
-            // Update markers with the fresh values and configure symlinks normally.
-            Timber.tag(TAG).i(
-                "${itemsToSync.size} item(s) had stale timestamps but already have content — " +
-                    "updating markers (API timestamp mismatch)"
-            )
-            updateMarkerTimestamps(items, workshopContentDir)
-            runPostProcessing(null, items, workshopContentDir)
-            configureSymlinksForApp(context, appId, items, winePrefix, workshopContentDir)
-            return null
-        }
-
-        // If only some items truly need downloading, update markers for the
-        // ones that already have content so they don't reappear next launch.
-        if (trulyMissing.size < itemsToSync.size) {
-            Timber.tag(TAG).i(
-                "${itemsToSync.size - trulyMissing.size} item(s) had content with stale " +
-                    "timestamps — markers updated, ${trulyMissing.size} truly need download"
-            )
-            updateMarkerTimestamps(items, workshopContentDir)
-        }
-
-        return WorkshopUpdateCheck(
-            itemsToSync = trulyMissing,
-            allItems = items,
-            workshopContentDir = workshopContentDir,
-            winePrefix = winePrefix,
-            totalUpdateBytes = trulyMissing.sumOf { it.fileSizeBytes },
-        )
+        return null
     }
 
     fun getUpdateThresholdBytes(): Long = WORKSHOP_UPDATE_THRESHOLD

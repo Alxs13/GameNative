@@ -3454,15 +3454,13 @@ fun preLaunchApp(
                     Timber.tag("Workshop").w(
                         "Steam not connected/logged in or offline, skipping workshop sync for appId=$gameId"
                     )
-                    if (gameId == SlayTheSpireModTheSpireCompatibility.APP_ID || gameId == app.gamenative.workshop.IsaacAfterbirthWorkshop.APP_ID) {
-                        setLoadingMessage(context.getString(R.string.workshop_processing))
-                        setLoadingProgress(-1f)
-                        WorkshopManager.configureLocalWorkshopContentForEnabledIds(
-                            context = context,
-                            appId = gameId,
-                            enabledIds = enabledWorkshopIds,
-                        )
-                    }
+                    setLoadingMessage(context.getString(R.string.workshop_processing))
+                    setLoadingProgress(-1f)
+                    WorkshopManager.configureLocalWorkshopContentForEnabledIds(
+                        context = context,
+                        appId = gameId,
+                        enabledIds = enabledWorkshopIds,
+                    )
                 } else {
                 // If a background download is still running from the save
                 // handler, wait for it to finish so its markers are on disk

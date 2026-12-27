@@ -3857,4 +3857,7 @@
     <string name="nexus_workshop_cached">Local download ready</string>
     <string name="nexus_workshop_pending">Download or verification pending</string>
     <string name="nexus_workshop_local_only">Offline cache · only downloaded mods are shown. Other selections are preserved.</string>
+    <string name="nexus_workshop_path_error">Choose a folder inside this game's installation, Documents or AppData.</string>
+    <string name="nexus_workshop_create_folder">Create mods folder here</string>
+    <string name="nexus_workshop_folder_hint">Only use a folder documented for this game. Creating it does not guarantee the game loads mods.</string>
 </resources>

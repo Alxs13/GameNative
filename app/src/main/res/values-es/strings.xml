@@ -3729,4 +3729,7 @@
     <string name="nexus_workshop_cached">Descarga local lista</string>
     <string name="nexus_workshop_pending">Descarga o verificación pendiente</string>
     <string name="nexus_workshop_local_only">Caché local · solo se muestran mods descargados. Las demás selecciones se conservan.</string>
+    <string name="nexus_workshop_path_error">Selecciona una carpeta dentro de la instalación, Documentos o AppData de este juego.</string>
+    <string name="nexus_workshop_create_folder">Crear carpeta mods aquí</string>
+    <string name="nexus_workshop_folder_hint">Usa una ruta documentada para este juego. Crear una carpeta no garantiza que el juego cargue mods.</string>
 </resources>

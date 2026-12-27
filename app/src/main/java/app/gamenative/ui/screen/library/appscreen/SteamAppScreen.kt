@@ -1754,18 +1754,8 @@ class SteamAppScreen : BaseAppScreen() {
                                 && NetworkMonitor.hasInternet.value
                             ) {
                                 WorkshopManager.startWorkshopDownload(gameId, enabledIds, context)
-                            } else if (gameId == app.gamenative.workshop.IsaacAfterbirthWorkshop.APP_ID && SteamService.isAppInstalled(gameId)) {
+                            } else if (SteamService.isAppInstalled(gameId)) {
                                 WorkshopManager.configureLocalWorkshopContentForEnabledIds(context, gameId, enabledIds)
-                            } else if (enabledIds.isEmpty() && SteamService.isAppInstalled(gameId)) {
-                                // User deselected all mods — remove downloaded files and symlinks
-                                val gameRootDir = File(SteamService.getAppDirPath(gameId))
-                                val gameName = SteamService.getAppInfoOf(gameId)?.name ?: ""
-                                WorkshopManager.deleteWorkshopMods(
-                                    context = context,
-                                    containerId = gameId.toString(),
-                                    gameRootDir = gameRootDir,
-                                    gameName = gameName,
-                                )
                             }
                         }
                     },
