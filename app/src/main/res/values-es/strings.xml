@@ -381,7 +381,7 @@
     <string name="gamescope_look_cb_deut">Deuteranopía</string>
     <string name="gamescope_look_cb_prot">Protanopía</string>
     <string name="gamescope_look_cb_trit">Tritanopía</string>
-    <string name="screen_effects">Efectos de pantalla</string>
+    <string name="screen_effects">Pantalla y efectos</string>
     <string name="screen_effects_live_preview">Los cambios se aplican al instante al juego actual.</string>
     <string name="screen_effects_color_adjustments">Ajustes de color</string>
     <string name="screen_effects_shader_toggles">Efectos de shader</string>
@@ -2368,15 +2368,15 @@
     <string name="screen_effects_scaling">Escalado</string>
     <string name="screen_effects_upscaling">Superescalado</string>
     <string name="screen_effects_basic_scaling">Escalado básico</string>
-    <string name="screen_effects_scaling_mode_none">Sin escalado</string>
+    <string name="screen_effects_scaling_mode_none">Ajustar (proporción original)</string>
     <string name="screen_effects_scaling_mode_none_desc">Sin escalado.</string>
     <string name="screen_effects_scaling_mode_nearest">Más cercano</string>
     <string name="screen_effects_scaling_mode_nearest_desc">Píxeles nítidos (retro).</string>
     <string name="screen_effects_scaling_mode_linear">Lineal</string>
     <string name="screen_effects_scaling_mode_linear_desc">Escalado suave.</string>
-    <string name="screen_effects_scaling_mode_fill">Rellenar</string>
+    <string name="screen_effects_scaling_mode_fill">Pantalla completa (recortar)</string>
     <string name="screen_effects_scaling_mode_fill_desc">Llena la pantalla y recorta los bordes.</string>
-    <string name="screen_effects_scaling_mode_stretch">Estirar</string>
+    <string name="screen_effects_scaling_mode_stretch">Pantalla completa (estirar)</string>
     <string name="screen_effects_scaling_mode_stretch_desc">Llena la pantalla, ignora la relación de aspecto.</string>
     <string name="screen_effects_scaling_mode_fsr">FSR</string>
     <string name="screen_effects_scaling_mode_fsr_desc">Reescalado nítido de superresolución.</string>
@@ -3670,4 +3670,15 @@
     <string name="nexus_mod_save">Aplicar selección</string>
     <string name="nexus_mod_count">%1$d de %2$d mods seleccionados%3$s</string>
     <string name="nexus_isaac_mod_note">Para Afterbirth+, selecciona solo mods compatibles. Si no aparecen en el juego, revisa la carpeta de mods del contenedor Wine (Documents/My Games/Binding of Isaac Afterbirth+ Mods). Respalda tus partidas antes de cambiar mods.</string>
+    <string name="nexus_touch_title">Controles táctiles</string>
+    <string name="nexus_touch_size">Tamaño de botones</string>
+    <string name="nexus_touch_size_desc">Relativo al perfil actual. Usa el editor para ajustar cada botón.</string>
+    <string name="nexus_touch_opacity">Opacidad de controles</string>
+    <string name="nexus_touch_opacity_desc">Valor general para botones sin opacidad personalizada.</string>
+    <string name="nexus_touch_sensitivity">Sensibilidad de sticks</string>
+    <string name="nexus_touch_sensitivity_desc">Ajusta la respuesta de los joysticks táctiles.</string>
+    <string name="nexus_touch_deadzone">Zona muerta</string>
+    <string name="nexus_touch_deadzone_desc">Ignora movimientos pequeños cerca del centro del stick.</string>
+    <string name="nexus_touch_dpad">Sensibilidad de cruceta</string>
+    <string name="nexus_touch_dpad_desc">Un umbral menor activa las direcciones con menos desplazamiento.</string>
 </resources>

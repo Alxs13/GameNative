@@ -542,11 +542,11 @@ public class InputControlsView extends View {
     }
 
     public int getPrimaryColor() {
-        return Color.argb((int)(overlayOpacity * 255), 255, 255, 255);
+        return Color.argb((int)(overlayOpacity * 255), 255, 191, 71);
     }
 
     public int getSecondaryColor() {
-        return Color.argb((int)(overlayOpacity * 255), 2, 119, 189);
+        return Color.argb((int)(overlayOpacity * 255), 255, 218, 139);
     }
 
     private synchronized ControlElement intersectElement(float x, float y) {

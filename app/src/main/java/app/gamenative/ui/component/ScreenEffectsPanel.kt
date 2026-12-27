@@ -142,8 +142,6 @@ private val VULKAN_UPSCALING_MODES = listOf(
 private val VULKAN_BASIC_MODES = listOf(
     ScreenEffectsConfig.SCALING_MODE_NEAREST,
     ScreenEffectsConfig.SCALING_MODE_LINEAR,
-    ScreenEffectsConfig.SCALING_MODE_FILL,
-    ScreenEffectsConfig.SCALING_MODE_STRETCH,
     // TODO: "Natural" is a color/tone filter, not a scaling mode. Kept here so it
     // stays reachable until it moves to the Effects group (needs an EFFECT_MASK_NATURAL
     // path in window.frag so it can compose with the upscaler).
@@ -156,8 +154,6 @@ private val GL_UPSCALING_MODES = listOf(
 private val GL_BASIC_MODES = listOf(
     ScreenEffectsConfig.SCALING_MODE_NEAREST,
     ScreenEffectsConfig.SCALING_MODE_LINEAR,
-    ScreenEffectsConfig.SCALING_MODE_FILL,
-    ScreenEffectsConfig.SCALING_MODE_STRETCH,
 )
 
 @Composable
@@ -322,6 +318,15 @@ fun GLScreenEffectsTabContent(
             selected = scalingMode == ScreenEffectsConfig.SCALING_MODE_NONE,
             onSelect = { scalingMode = ScreenEffectsConfig.SCALING_MODE_NONE },
         )
+
+        listOf(ScreenEffectsConfig.SCALING_MODE_STRETCH, ScreenEffectsConfig.SCALING_MODE_FILL).forEach { mode ->
+            ScreenEffectRadioRow(
+                title = stringResource(scalingModeLabelRes(mode)),
+                subtitle = stringResource(scalingModeDescRes(mode)),
+                selected = scalingMode == mode,
+                onSelect = { scalingMode = mode },
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -560,6 +565,15 @@ fun ScreenEffectsTabContent(
             selected = scalingMode == ScreenEffectsConfig.SCALING_MODE_NONE,
             onSelect = { scalingMode = ScreenEffectsConfig.SCALING_MODE_NONE },
         )
+
+        listOf(ScreenEffectsConfig.SCALING_MODE_STRETCH, ScreenEffectsConfig.SCALING_MODE_FILL).forEach { mode ->
+            ScreenEffectRadioRow(
+                title = stringResource(scalingModeLabelRes(mode)),
+                subtitle = stringResource(scalingModeDescRes(mode)),
+                selected = scalingMode == mode,
+                onSelect = { scalingMode = mode },
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 

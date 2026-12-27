@@ -373,7 +373,7 @@
     <string name="quick_menu_title">Quick Menu</string>
     <string name="quick_menu_back">Back</string>
     <string name="display_brightness">Display brightness</string>
-    <string name="screen_effects">Screen Effects</string>
+    <string name="screen_effects">Display and effects</string>
     <string name="screen_effects_live_preview">Changes apply instantly to the current game.</string>
     <string name="screen_effects_scaling">Scaling</string>
     <string name="screen_effects_upscaling">Upscaling</string>
@@ -381,15 +381,15 @@
     <string name="screen_effects_color_adjustments">Color adjustments</string>
     <string name="screen_effects_shader_toggles">Shader effects</string>
     <string name="screen_effects_scaling_mode">Scaling mode</string>
-    <string name="screen_effects_scaling_mode_none">No scaling</string>
+    <string name="screen_effects_scaling_mode_none">Fit (original aspect)</string>
     <string name="screen_effects_scaling_mode_none_desc">No scaling.</string>
     <string name="screen_effects_scaling_mode_nearest">Nearest</string>
     <string name="screen_effects_scaling_mode_nearest_desc">Sharp pixels (retro).</string>
     <string name="screen_effects_scaling_mode_linear">Linear</string>
     <string name="screen_effects_scaling_mode_linear_desc">Smooth scaling.</string>
-    <string name="screen_effects_scaling_mode_fill">Fill</string>
+    <string name="screen_effects_scaling_mode_fill">Full screen (crop)</string>
     <string name="screen_effects_scaling_mode_fill_desc">Fills screen, crops edges.</string>
-    <string name="screen_effects_scaling_mode_stretch">Stretch</string>
+    <string name="screen_effects_scaling_mode_stretch">Full screen (stretch)</string>
     <string name="screen_effects_scaling_mode_stretch_desc">Fills screen, ignores aspect.</string>
     <string name="screen_effects_scaling_mode_fsr">FSR</string>
     <string name="screen_effects_scaling_mode_fsr_desc">Sharp super-res upscale.</string>
@@ -3798,4 +3798,15 @@
     <string name="nexus_mod_save">Apply selection</string>
     <string name="nexus_mod_count">%1$d of %2$d mods selected%3$s</string>
     <string name="nexus_isaac_mod_note">For Afterbirth+, select only compatible mods. If they are missing in-game, check the mod folder in the Wine container (Documents/My Games/Binding of Isaac Afterbirth+ Mods). Back up saves before changing mods.</string>
+    <string name="nexus_touch_title">Touch controls</string>
+    <string name="nexus_touch_size">Button size</string>
+    <string name="nexus_touch_size_desc">Relative to the current profile; use the layout editor for individual controls.</string>
+    <string name="nexus_touch_opacity">Overlay opacity</string>
+    <string name="nexus_touch_opacity_desc">Global default for controls without custom opacity.</string>
+    <string name="nexus_touch_sensitivity">Stick sensitivity</string>
+    <string name="nexus_touch_sensitivity_desc">Adjust the response of the touch sticks.</string>
+    <string name="nexus_touch_deadzone">Stick dead zone</string>
+    <string name="nexus_touch_deadzone_desc">Ignore small movements near the center.</string>
+    <string name="nexus_touch_dpad">D-pad threshold</string>
+    <string name="nexus_touch_dpad_desc">Lower values activate directions with shorter movement.</string>
 </resources>

@@ -37,7 +37,7 @@ public class ControlElement {
     public static final float TRACKPAD_MAX_SPEED = 20.0f;
     public static final byte TRACKPAD_ACCELERATION_THRESHOLD = 4;
     public static final short BUTTON_MIN_TIME_TO_KEEP_PRESSED = 300;
-    public static final int DEFAULT_BUTTON_COLOR = 0x00ffffff;
+    public static final int DEFAULT_BUTTON_COLOR = 0x00ffbf47;
     public static final int DEFAULT_BUTTON_ACTIVE_COLOR = 0x00ffffff;
     public static final float INHERIT_BUTTON_OPACITY = -1.0f;
     public static final float DEFAULT_BUTTON_STROKE_SCALE = 1.0f;
@@ -911,7 +911,8 @@ public class ControlElement {
                         canvas.drawCircle(cx, cy, boundingBox.width() * 0.5f, paint);
                         break;
                     case RECT:
-                        canvas.drawRect(boundingBox, paint);
+                        canvas.drawRoundRect(boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom,
+                                snappingSize * 0.65f, snappingSize * 0.65f, paint);
                         break;
                     case ROUND_RECT: {
                         float radius = boundingBox.height() * 0.5f;
@@ -1406,11 +1407,16 @@ public class ControlElement {
                 if (currentPosition == null) currentPosition = new PointF();
                 currentPosition.x = boundingBox.left + deltaX * radius + radius;
                 currentPosition.y = boundingBox.top + deltaY * radius + radius;
+                final NexusTouchTuning tuning = NexusTouchTuning.load(inputControlsView.getContext(), inputControlsView.getProfile());
+                if (tuning.configured) {
+                    deltaX = tuning.axis(deltaX);
+                    deltaY = tuning.axis(deltaY);
+                }
                 final boolean[] states = stickDirections;
-                states[0] = isStickDirectionActive(-deltaY, states[0], isDigital(getBindingComboAt(0)));
-                states[1] = isStickDirectionActive(deltaX, states[1], isDigital(getBindingComboAt(1)));
-                states[2] = isStickDirectionActive(deltaY, states[2], isDigital(getBindingComboAt(2)));
-                states[3] = isStickDirectionActive(-deltaX, states[3], isDigital(getBindingComboAt(3)));
+                states[0] = isStickDirectionActive(-deltaY, states[0], isDigital(getBindingComboAt(0)), tuning.configured);
+                states[1] = isStickDirectionActive(deltaX, states[1], isDigital(getBindingComboAt(1)), tuning.configured);
+                states[2] = isStickDirectionActive(deltaY, states[2], isDigital(getBindingComboAt(2)), tuning.configured);
+                states[3] = isStickDirectionActive(-deltaX, states[3], isDigital(getBindingComboAt(3)), tuning.configured);
                 if (handleRadialMenuDirectionalMove(pointerId, states, x, y)) return true;
 
                 // Release before press.
@@ -1437,7 +1443,9 @@ public class ControlElement {
                     Binding binding = bindingCombo.getPrimaryBinding();
                     Binding gamepadAxisBinding = findGamepadAxisBinding(bindingCombo);
                     if (gamepadAxisBinding != Binding.NONE && !bindingCombo.isSequence()) {
-                        value = Mathf.clamp(Math.max(0, Math.abs(value) - 0.01f) * Mathf.sign(value) * STICK_SENSITIVITY, -1, 1);
+                        value = tuning.configured
+                                ? Mathf.clamp(value * STICK_SENSITIVITY, -1, 1)
+                                : Mathf.clamp(Math.max(0, Math.abs(value) - 0.01f) * Mathf.sign(value) * STICK_SENSITIVITY, -1, 1);
                         // html5 only: a zero value goes out as a release, not a press -- see
                         // InputControlsView.handleRightJoystickMove
                         if (value != 0 || !bindingCombo.isSingleBinding() || inputControlsView.getXServer() != null) {
@@ -1545,11 +1553,12 @@ public class ControlElement {
                 if (cursorDx != 0 || cursorDy != 0) inputControlsView.getXServer().injectPointerMoveDelta(cursorDx, cursorDy);
             }
             else {
+                final NexusTouchTuning tuning = NexusTouchTuning.load(inputControlsView.getContext(), inputControlsView.getProfile());
                 final boolean[] states = {
-                        isDPadDirectionActive(-deltaY, this.states[0]),
-                        isDPadDirectionActive(deltaX, this.states[1]),
-                        isDPadDirectionActive(deltaY, this.states[2]),
-                        isDPadDirectionActive(-deltaX, this.states[3]),
+                        tuning.configured ? tuning.dpad(-deltaY, this.states[0]) : isDPadDirectionActive(-deltaY, this.states[0]),
+                        tuning.configured ? tuning.dpad(deltaX, this.states[1]) : isDPadDirectionActive(deltaX, this.states[1]),
+                        tuning.configured ? tuning.dpad(deltaY, this.states[2]) : isDPadDirectionActive(deltaY, this.states[2]),
+                        tuning.configured ? tuning.dpad(-deltaX, this.states[3]) : isDPadDirectionActive(-deltaX, this.states[3]),
                 };
                 if (handleRadialMenuDirectionalMove(pointerId, states, x, y)) return true;
 

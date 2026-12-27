@@ -22,12 +22,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
+import app.gamenative.PluviaApp
+import app.gamenative.PrefManager
+import com.winlator.inputcontrols.ControlElement
+import com.winlator.inputcontrols.NexusTouchTuning
+import com.winlator.widget.InputControlsView
 import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.focusOnOpen
 import com.winlator.inputcontrols.ControlsProfile
@@ -61,6 +67,17 @@ fun OnScreenControllerSettingsDialog(
     }
     var cursorSpeedWasEdited by remember(initialCursorSpeed) { mutableStateOf(false) }
     val locale = Locale.getDefault()
+    val context = LocalContext.current
+    val controlsView = PluviaApp.inputControlsView
+    val profile = controlsView?.profile
+    val initialTuning = remember(profile) { NexusTouchTuning.load(context, profile) }
+    var touchSensitivity by remember(profile) { mutableFloatStateOf(initialTuning.sensitivity) }
+    var deadzone by remember(profile) { mutableFloatStateOf(initialTuning.deadzone) }
+    var dpadThreshold by remember(profile) { mutableFloatStateOf(initialTuning.dpadThreshold) }
+    var touchEdited by remember(profile) { mutableStateOf(false) }
+    var sizeMultiplier by remember(profile) { mutableFloatStateOf(1f) }
+    var opacity by remember { mutableFloatStateOf(controlsView?.overlayOpacity ?: InputControlsView.DEFAULT_OVERLAY_OPACITY) }
+    var opacityEdited by remember { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -92,6 +109,13 @@ fun OnScreenControllerSettingsDialog(
                             onClick = {
                                 cursorSpeed = DEFAULT_MOUSE_SPEED
                                 cursorSpeedWasEdited = true
+                                touchSensitivity = 1f
+                                deadzone = 0.15f
+                                dpadThreshold = 0.30f
+                                touchEdited = true
+                                sizeMultiplier = 1f
+                                opacity = InputControlsView.DEFAULT_OVERLAY_OPACITY
+                                opacityEdited = true
                             },
                         ) {
                             Icon(
@@ -101,6 +125,22 @@ fun OnScreenControllerSettingsDialog(
                         }
                         RingIconButton(
                             onClick = {
+                                if (profile != null && controlsView != null) {
+                                    if (touchEdited) NexusTouchTuning.save(context, profile, touchSensitivity, deadzone, dpadThreshold)
+                                    if (sizeMultiplier != 1f) {
+                                        profile.elements.forEach { element ->
+                                            if (element.type in setOf(ControlElement.Type.BUTTON, ControlElement.Type.D_PAD, ControlElement.Type.STICK)) {
+                                                element.scale = (element.scale * sizeMultiplier).coerceIn(0.25f, 3f)
+                                            }
+                                        }
+                                        controlsView.onControlsProfileContentChanged(false)
+                                    }
+                                    if (opacityEdited) {
+                                        PrefManager.setFloat("controls_opacity", opacity)
+                                        controlsView.setOverlayOpacity(opacity)
+                                    }
+                                    controlsView.invalidate()
+                                }
                                 onSave(mouseSpeedForSave(initialCursorSpeed, cursorSpeed, cursorSpeedWasEdited))
                             },
                         ) {
@@ -117,6 +157,50 @@ fun OnScreenControllerSettingsDialog(
                     .padding(bottom = 16.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
+                if (profile != null) {
+                    SettingsDialogSectionHeader(stringResource(R.string.nexus_touch_title))
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_size),
+                        subtitle = stringResource(R.string.nexus_touch_size_desc),
+                        value = sizeMultiplier,
+                        valueRange = 0.60f..1.40f,
+                        valueText = multiplierText(sizeMultiplier, locale),
+                        onValueChange = { sizeMultiplier = it },
+                    )
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_opacity),
+                        subtitle = stringResource(R.string.nexus_touch_opacity_desc),
+                        value = opacity,
+                        valueRange = 0.15f..1f,
+                        valueText = "${(opacity * 100).toInt()}%",
+                        onValueChange = { opacity = it; opacityEdited = true },
+                    )
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_sensitivity),
+                        subtitle = stringResource(R.string.nexus_touch_sensitivity_desc),
+                        value = touchSensitivity,
+                        valueRange = 0.5f..2f,
+                        valueText = multiplierText(touchSensitivity, locale),
+                        onValueChange = { touchSensitivity = it; touchEdited = true },
+                    )
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_deadzone),
+                        subtitle = stringResource(R.string.nexus_touch_deadzone_desc),
+                        value = deadzone,
+                        valueRange = 0f..0.4f,
+                        valueText = "${(deadzone * 100).toInt()}%",
+                        onValueChange = { deadzone = it; touchEdited = true },
+                    )
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_dpad),
+                        subtitle = stringResource(R.string.nexus_touch_dpad_desc),
+                        value = dpadThreshold,
+                        valueRange = 0.10f..0.60f,
+                        valueText = "${(dpadThreshold * 100).toInt()}%",
+                        onValueChange = { dpadThreshold = it; touchEdited = true },
+                    )
+                }
+
                 SettingsDialogSectionHeader(stringResource(R.string.mouse))
 
                 SettingsSliderBlock(
