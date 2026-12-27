@@ -2236,6 +2236,12 @@ abstract class BaseAppScreen {
                 steamOnline = app.gamenative.service.SteamService.isConnected && app.gamenative.service.SteamService.isLoggedIn,
                 offlineAvailable = isInstalledState && SteamUtils.hasStoredCredentials(),
                 onDismiss = { if (!applyingInputChoice) showInputChoice = false },
+                onConfigureEngine = {
+                    if (!applyingInputChoice) {
+                        showInputChoice = false
+                        onEditContainer()
+                    }
+                },
                 onSelect = { mode, connection ->
                     if (!applyingInputChoice) {
                         applyingInputChoice = true

@@ -39,6 +39,7 @@ fun NexusLaunchLayoutDialog(
     steamOnline: Boolean,
     offlineAvailable: Boolean,
     onDismiss: () -> Unit,
+    onConfigureEngine: () -> Unit,
     onSelect: (String, NexusSessionMode.Mode) -> Unit,
 ) {
     var mode by remember(gameName) { mutableStateOf("current") }
@@ -69,6 +70,13 @@ fun NexusLaunchLayoutDialog(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+                Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.nexus_engine_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.nexus_engine_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        RingTextButton(enabled = !busy, onClick = onConfigureEngine) { Text(stringResource(R.string.nexus_engine_configure)) }
                     }
                 }
                 if (steamGame) {

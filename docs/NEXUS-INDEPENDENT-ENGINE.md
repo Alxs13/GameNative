@@ -1,0 +1,12 @@
+# Bee Games — independent compatibility architecture
+NEXUS is a GPL-3.0 fork today, not a clean-room independent runtime. Keep upstream credits and source distribution obligations. A separate brand does not transfer third-party IP.
+## Layers
+- NEXUS UI: library, welcome hub, controllers, diagnostics, backups, workshop, user-facing engine configuration.
+- Store connectors: existing Steam, Epic, GOG, Amazon, EA, Ubisoft and local import source types. EA and Ubisoft use StoreAdapter in the current source; helper availability and actual authentication/launch must be verified separately. Do not infer support for every title or Rockstar store merely from helper code.
+- Runtime: reuse current WineRuntime and WebViewRuntime dispatch. Wine configurations already offer Box64/FEX and graphics components; these are distinct layers, not interchangeable complete emulators. Do not force incompatible mixes.
+- Future NEXUS engine manager: versioned, license-cleared component catalog; architecture checks, hash/signature verification, compatible component sets, isolated game configs, benchmark evidence, explicit rollback. No external launcher adapter until its documented interface and permission are verified.
+## Commercial separation
+Retain the free/open-source client obligations; independent paid services can include support, synchronized profiles, backups and tested compatibility recommendations. Do not rely on another developer's membership or account service. Inventory existing upstream billing, analytics, ads and remote service calls before removing or replacing them. Never circumvent protected third-party helpers or package checks.
+THIRD_PARTY_NOTICES identifies proprietary redirect, Steam bootstrap, KGSL and launcher helpers as well as separately licensed Qualcomm/Samsung components. Obtain permission or use independently licensed alternatives before public distribution. Do not claim those components are ours.
+## Acceptance
+Compare against known working personal APK using Isaac, legitimate Steam online games, Epic/GOG/Amazon/EA/Ubisoft titles where licensed and available, and local games. Test configuration persistence, input, saves, cloud sync, mods, offline, and runtime fallback. R.E.P.O. authentication remains unresolved. The launcher now links directly to existing per-game engine settings; independent engine packages, automatic recommendations, and external runtimes are not implemented by this commit. No commercial build triggered.

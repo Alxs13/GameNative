@@ -3876,4 +3876,7 @@
     <string name="nexus_hub_startup">Show welcome hub at startup</string>
     <string name="nexus_hub_startup_desc">Open the welcome hub when a new home session starts. You can reopen it from the system menu.</string>
     <string name="nexus_hub_continue">Continue to previous destination</string>
+    <string name="nexus_engine_title">Execution engine</string>
+    <string name="nexus_engine_desc">Keep the saved game configuration, or choose available Wine, CPU translation and graphics components in advanced settings.</string>
+    <string name="nexus_engine_configure">Configure engine</string>
 </resources>

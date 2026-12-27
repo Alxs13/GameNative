@@ -3748,4 +3748,7 @@
     <string name="nexus_hub_startup">Mostrar hub al iniciar</string>
     <string name="nexus_hub_startup_desc">Abre el hub al comenzar una nueva sesión de inicio. Puedes volver a abrirlo desde el menú del sistema.</string>
     <string name="nexus_hub_continue">Continuar a la pantalla anterior</string>
+    <string name="nexus_engine_title">Motor de ejecución</string>
+    <string name="nexus_engine_desc">Conserva la configuración del juego o elige los componentes disponibles de Wine, traducción de CPU y gráficos en los ajustes avanzados.</string>
+    <string name="nexus_engine_configure">Configurar motor</string>
 </resources>
