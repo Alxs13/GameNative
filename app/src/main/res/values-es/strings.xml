@@ -3751,4 +3751,12 @@
     <string name="nexus_engine_title">Motor de ejecución</string>
     <string name="nexus_engine_desc">Conserva la configuración del juego o elige los componentes disponibles de Wine, traducción de CPU y gráficos en los ajustes avanzados.</string>
     <string name="nexus_engine_configure">Configurar motor</string>
+    <string name="nexus_connect_intro">Juega desde tu propia consola mediante los servicios oficiales de juego remoto.</string>
+    <string name="nexus_connect_ps_desc">Activa Uso a distancia en tu consola e inicia sesión con la misma cuenta PlayStation en la aplicación oficial.</string>
+    <string name="nexus_connect_ps_open">Abrir PS Remote Play</string>
+    <string name="nexus_connect_xbox_desc">Activa las funciones remotas de tu consola e inicia sesión con tu cuenta Microsoft. Requiere red y dispositivo compatibles.</string>
+    <string name="nexus_connect_xbox_open">Abrir Xbox Remote Play</string>
+    <string name="nexus_connect_setup">Guía oficial de configuración</string>
+    <string name="nexus_connect_error">No se pudo abrir el servicio oficial. Revisa tus aplicaciones y navegador.</string>
+    <string name="nexus_connect_disclosure">Servicios oficiales externos. NEXUS no vincula cuentas de consola ni transmite el juego por sí mismo. Disponibilidad y suscripciones dependen de cada proveedor.</string>
 </resources>

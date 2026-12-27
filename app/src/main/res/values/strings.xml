@@ -3879,4 +3879,12 @@
     <string name="nexus_engine_title">Execution engine</string>
     <string name="nexus_engine_desc">Keep the saved game configuration, or choose available Wine, CPU translation and graphics components in advanced settings.</string>
     <string name="nexus_engine_configure">Configure engine</string>
+    <string name="nexus_connect_intro">Play from your own console using official remote play services.</string>
+    <string name="nexus_connect_ps_desc">Enable Remote Play on your console, then sign in with the same PlayStation account in the official app.</string>
+    <string name="nexus_connect_ps_open">Open PS Remote Play</string>
+    <string name="nexus_connect_xbox_desc">Enable remote features on your console and sign in to your Microsoft account. A supported network and device are required.</string>
+    <string name="nexus_connect_xbox_open">Open Xbox Remote Play</string>
+    <string name="nexus_connect_setup">Official setup guide</string>
+    <string name="nexus_connect_error">Could not open the official service. Check installed apps and your browser.</string>
+    <string name="nexus_connect_disclosure">External official services. NEXUS does not link console accounts or transmit the stream itself. Availability and subscriptions depend on each provider.</string>
 </resources>

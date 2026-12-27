@@ -93,6 +93,7 @@ fun NexusWelcomeHub(
                         Text(stringResource(R.string.nexus_hub_dev_notice), style = MaterialTheme.typography.labelMedium, color = colors.primary)
                     }
                 }
+                NexusConnectHub()
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.nexus_hub_startup), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = showAtStartup, onCheckedChange = { showAtStartup = it; NexusHubPreferences.setEnabled(context, it) })
