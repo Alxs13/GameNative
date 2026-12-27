@@ -127,6 +127,7 @@ fun CommunityCompatibilitySection(
                     )
                 }
 
+                if (summary.verdictSource == CommunityVerdictSource.SERVER) SupportingText(stringResource(R.string.nexus_community_upstream_source))
                 sessionBasisText(summary)?.let { SupportingText(it) }
 
                 if (summary.verdictSource == CommunityVerdictSource.SERVER) {

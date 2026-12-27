@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun NexusIntelligenceCard(gameId: String) {
+fun NexusIntelligenceCard(gameId: String, gameName: String = "") {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var sessions by remember(gameId) { mutableStateOf<List<NexusBenchmarkSample>>(emptyList()) }
@@ -35,6 +35,9 @@ fun NexusIntelligenceCard(gameId: String) {
     val prediction = remember(sessions) { NexusLocalPredictor.estimate(sessions) }
     var loaded by remember(gameId) { mutableStateOf(false) }
     var clearing by remember(gameId) { mutableStateOf(false) }
+    var showCommunity by remember(gameId) { mutableStateOf(false) }
+    val evidenceSample = sessions.firstOrNull()
+    if (showCommunity && evidenceSample != null) NexusCommunityEvidenceDialog(gameName,evidenceSample,onDismiss={showCommunity=false})
     LaunchedEffect(gameId) {
         sessions = withContext(Dispatchers.IO) { NexusSessionHistory.readAll(context, gameId) }
         loaded = true
@@ -81,6 +84,7 @@ fun NexusIntelligenceCard(gameId: String) {
                     Text(stringResource(R.string.nexus_ai_lab_mae,p.validationMae,p.baselineMae),style=MaterialTheme.typography.bodySmall)
                 }
                 Text(stringResource(R.string.nexus_ai_lab_scope),style=MaterialTheme.typography.labelSmall)
+                if (gameName.isNotBlank() && evidenceSample != null) RingTextButton(enabled = !clearing, onClick = { showCommunity = true }) { Text(stringResource(R.string.nexus_community_title)) }
                 RingTextButton(enabled = !clearing, onClick = {
                     clearing = true
                     scope.launch {

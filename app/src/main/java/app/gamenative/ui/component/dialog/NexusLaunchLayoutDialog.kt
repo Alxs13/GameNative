@@ -78,7 +78,7 @@ fun NexusLaunchLayoutDialog(
                     }
                 }
                 NexusPerformanceCard()
-                if (!html5Runtime && gameId != null) NexusIntelligenceCard(gameId)
+                if (!html5Runtime && gameId != null) NexusIntelligenceCard(gameId, gameName)
                 if (steamGame && !html5Runtime) {
                     Text(stringResource(R.string.nexus_session_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     val connectionModes = listOf(

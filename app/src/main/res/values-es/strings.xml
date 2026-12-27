@@ -3854,4 +3854,16 @@
     <string name="nexus_portable_failed">No se pudo preparar o guardar. Revisa tamaño, formato, contraseña y destino. Podría quedar un archivo parcial que debas eliminar.</string>
     <string name="nexus_portable_saved">Archivo escrito en el destino seleccionado.</string>
     <string name="nexus_portable_save">Guardar archivo</string>
+    <string name="nexus_community_title">NEXUS Community · Evidencia</string>
+    <string name="nexus_community_note">Revisa la última sesión medida y valórala si lo deseas. El modelo del dispositivo es opcional. Solo se exporta un archivo JSON local; no se publica ni se crea una cuenta ni se sube a un servidor. Es un autorreporte, no una verificación independiente.</string>
+    <string name="nexus_community_not_rated">Sin valoración</string>
+    <string name="nexus_community_playable">Jugable</string>
+    <string name="nexus_community_mixed">Experiencia mixta</string>
+    <string name="nexus_community_unplayable">No jugable</string>
+    <string name="nexus_community_device">Incluir modelo del dispositivo</string>
+    <string name="nexus_community_insufficient">Datos medidos insuficientes o nombre del juego no admitido.</string>
+    <string name="nexus_community_saved">Archivo de evidencia guardado.</string>
+    <string name="nexus_community_failed">No se pudo guardar el archivo de evidencia.</string>
+    <string name="nexus_community_export">Exportar archivo revisado</string>
+    <string name="nexus_community_upstream_source">Fuente de compatibilidad: comunidad GameNative (servicio externo).</string>
 </resources>

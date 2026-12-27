@@ -3982,4 +3982,16 @@
     <string name="nexus_portable_failed">File preparation or saving failed. Check size, format, passphrase and destination. A partial output file may need removal.</string>
     <string name="nexus_portable_saved">File written to selected destination.</string>
     <string name="nexus_portable_save">Save file</string>
+    <string name="nexus_community_title">NEXUS Community · Evidence</string>
+    <string name="nexus_community_note">Review the latest measured session and optionally rate it yourself. Device model is optional. This exports a local JSON file only; no public post, account, or server upload is created. The report is self-reported, not independently verified.</string>
+    <string name="nexus_community_not_rated">No rating</string>
+    <string name="nexus_community_playable">Playable</string>
+    <string name="nexus_community_mixed">Mixed experience</string>
+    <string name="nexus_community_unplayable">Unplayable</string>
+    <string name="nexus_community_device">Include device model</string>
+    <string name="nexus_community_insufficient">Insufficient measured data or an unsupported game label.</string>
+    <string name="nexus_community_saved">Evidence file saved.</string>
+    <string name="nexus_community_failed">Could not save the evidence file.</string>
+    <string name="nexus_community_export">Export reviewed file</string>
+    <string name="nexus_community_upstream_source">Compatibility source: GameNative community (external service).</string>
 </resources>
