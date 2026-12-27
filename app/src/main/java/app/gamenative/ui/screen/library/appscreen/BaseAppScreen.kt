@@ -2240,6 +2240,7 @@ abstract class BaseAppScreen {
                 offlineAvailable = isInstalledState && SteamUtils.hasStoredCredentials(),
                 onDismiss = { if (!applyingInputChoice) showInputChoice = false },
                 html5Runtime = isHtml5,
+                gameId = appId,
                 onConfigureRuntime = { if (!applyingInputChoice) { showInputChoice = false; onEditContainer() } },
                 onSelect = { mode, connection ->
                     if (!applyingInputChoice) {

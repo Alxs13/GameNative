@@ -40,6 +40,7 @@ fun NexusLaunchLayoutDialog(
     offlineAvailable: Boolean,
     onDismiss: () -> Unit,
     html5Runtime: Boolean = false,
+    gameId: String? = null,
     onConfigureRuntime: (() -> Unit)? = null,
     onSelect: (String, NexusSessionMode.Mode) -> Unit,
 ) {
@@ -77,6 +78,7 @@ fun NexusLaunchLayoutDialog(
                     }
                 }
                 NexusPerformanceCard()
+                if (!html5Runtime && gameId != null) NexusIntelligenceCard(gameId)
                 if (steamGame && !html5Runtime) {
                     Text(stringResource(R.string.nexus_session_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     val connectionModes = listOf(

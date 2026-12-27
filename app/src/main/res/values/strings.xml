@@ -3861,4 +3861,17 @@
     <string name="nexus_perf_warn_storage">Less than 2 GiB free internally. Check storage before launching.</string>
     <string name="nexus_perf_warn_battery">Low battery. Consider charging before playing.</string>
     <string name="nexus_perf_advisory">Local advisory only. No settings are changed, and compatibility or FPS is not guaranteed.</string>
+    <string name="nexus_intel_title">NEXUS Intelligence · Last measured session</string>
+    <string name="nexus_intel_empty">No qualifying local session yet. Play a session to collect evidence.</string>
+    <string name="nexus_intel_duration">Measured gameplay: %1$d s</string>
+    <string name="nexus_intel_fps">10th percentile FPS: %1$.1f</string>
+    <string name="nexus_intel_stutter">Stuttering frames: %1$d%%</string>
+    <string name="nexus_intel_gpu">GPU bottleneck suggested. Test a lower resolution or graphics settings.</string>
+    <string name="nexus_intel_cpu">CPU bottleneck suggested. Test lower CPU-heavy game settings.</string>
+    <string name="nexus_intel_heat">Thermal bottleneck suggested. Cool the device and consider a lower FPS cap.</string>
+    <string name="nexus_intel_memory">Memory pressure suggested. Close unused apps and test lower texture settings.</string>
+    <string name="nexus_intel_present">Frame presentation bottleneck suggested. Review refresh rate and FPS cap.</string>
+    <string name="nexus_intel_uncertain">Insufficient diagnostic confidence. Measure another comparable session.</string>
+    <string name="nexus_intel_clear">Delete last local summary</string>
+    <string name="nexus_intel_local">Local rule-based advice, not an FPS prediction or automatic tuning.</string>
 </resources>

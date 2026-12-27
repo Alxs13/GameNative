@@ -3733,4 +3733,17 @@
     <string name="nexus_perf_warn_storage">Menos de 2 GiB internos libres. Revisa el espacio antes de jugar.</string>
     <string name="nexus_perf_warn_battery">Batería baja. Considera cargarla antes de jugar.</string>
     <string name="nexus_perf_advisory">Diagnóstico local orientativo. No cambia ajustes ni garantiza compatibilidad o FPS.</string>
+    <string name="nexus_intel_title">NEXUS Intelligence · Última sesión medida</string>
+    <string name="nexus_intel_empty">Sin una sesión local válida todavía. Juega una partida para obtener evidencia.</string>
+    <string name="nexus_intel_duration">Tiempo de juego medido: %1$d s</string>
+    <string name="nexus_intel_fps">Percentil 10 de FPS: %1$.1f</string>
+    <string name="nexus_intel_stutter">Fotogramas con tirones: %1$d%%</string>
+    <string name="nexus_intel_gpu">Posible cuello de botella GPU. Prueba menor resolución o calidad gráfica.</string>
+    <string name="nexus_intel_cpu">Posible cuello de botella CPU. Prueba reducir ajustes que exigen procesador.</string>
+    <string name="nexus_intel_heat">Posible limitación térmica. Deja enfriar el equipo y considera un límite de FPS menor.</string>
+    <string name="nexus_intel_memory">Posible presión de memoria. Cierra apps sin uso y prueba reducir las texturas.</string>
+    <string name="nexus_intel_present">Posible limitación de presentación. Revisa la frecuencia de pantalla y el límite de FPS.</string>
+    <string name="nexus_intel_uncertain">Confianza diagnóstica insuficiente. Mide otra sesión comparable.</string>
+    <string name="nexus_intel_clear">Eliminar último resumen local</string>
+    <string name="nexus_intel_local">Recomendaciones locales por reglas, sin predicción de FPS ni ajustes automáticos.</string>
 </resources>

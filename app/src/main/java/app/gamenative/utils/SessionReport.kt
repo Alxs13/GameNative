@@ -352,6 +352,8 @@ object SessionReport {
             }
 
             if (context == null) return@buildMap
+            runCatching { app.gamenative.optimize.NexusSessionHistory.record(context, container.id, this) }
+                .onFailure { Timber.w(it, "Local performance summary not recorded") }
             putAll(AppExitRecorder.takePendingExit(context))
             // Headroom first: a finite reading marks the platform as reporting, so the status comes from it;
             // where it reports nothing the status comes from the kernel's cooling devices.
