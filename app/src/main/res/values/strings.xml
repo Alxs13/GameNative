@@ -3994,4 +3994,5 @@
     <string name="nexus_community_failed">Could not save the evidence file.</string>
     <string name="nexus_community_export">Export reviewed file</string>
     <string name="nexus_community_upstream_source">Compatibility source: GameNative community (external service).</string>
+    <string name="nexus_security_update_channel">Upstream APK checks, downloads and installation are disabled in NEXUS. Inspect a manually obtained beta and verify its hash using a trusted release source.</string>
 </resources>

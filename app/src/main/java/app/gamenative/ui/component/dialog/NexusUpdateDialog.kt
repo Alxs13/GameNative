@@ -44,6 +44,7 @@ fun NexusUpdateDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.nexus_update_note))
+                Text(stringResource(R.string.nexus_security_update_channel),style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!busy,onClick={picker.launch(arrayOf("application/vnd.android.package-archive","application/octet-stream","*/*"))}) {
                     Text(stringResource(R.string.nexus_update_choose))
                 }

@@ -3866,4 +3866,5 @@
     <string name="nexus_community_failed">No se pudo guardar el archivo de evidencia.</string>
     <string name="nexus_community_export">Exportar archivo revisado</string>
     <string name="nexus_community_upstream_source">Fuente de compatibilidad: comunidad GameNative (servicio externo).</string>
+    <string name="nexus_security_update_channel">Las comprobaciones, descargas e instalaciones de APK del canal original están deshabilitadas en NEXUS. Inspecciona una beta obtenida manualmente y verifica su hash con una fuente de distribución confiable.</string>
 </resources>
