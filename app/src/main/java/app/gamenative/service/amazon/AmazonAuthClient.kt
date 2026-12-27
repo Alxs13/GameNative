@@ -21,7 +21,7 @@ data class AmazonAuthResponse(
 /** Low-level client for Amazon OAuth/device-auth APIs. */
 object AmazonAuthClient {
 
-    private val httpClient = Net.http
+    private val httpClient = Net.credentialHttp
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
     /** Exchange a PKCE authorization code for access and refresh tokens. */

@@ -50,7 +50,7 @@ object GogGalaxyService {
 
     private fun hasUsableCredentials(context: Context): Boolean {
         val galaxy = runCatching {
-            JSONObject(File(GOGAuthManager.getAuthConfigPath(context)).readText()).optJSONObject(GOGConstants.GOG_CLIENT_ID)
+            app.gamenative.security.NexusGogVault.read(File(GOGAuthManager.getAuthConfigPath(context))).optJSONObject(GOGConstants.GOG_CLIENT_ID)
         }.getOrNull() ?: return false
         if (galaxy.optString("refresh_token").isEmpty() || galaxy.optString("user_id").isEmpty()) return false
         val expiresAt = galaxy.optDouble("loginTime", 0.0) + galaxy.optInt("expires_in", 0)

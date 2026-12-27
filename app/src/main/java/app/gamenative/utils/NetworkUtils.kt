@@ -60,6 +60,19 @@ object Net {
             .build()
     }
 
+    /** Dedicated credential transport: HTTPS only; never follow redirects carrying credentials. */
+    val credentialHttp: OkHttpClient by lazy {
+        http.newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .addInterceptor { chain ->
+                if (!chain.request().url.isHttps) throw IOException("Credential transport requires HTTPS")
+                chain.proceed(chain.request())
+            }
+            .build()
+    }
+
     /** For downloads a game launch waits for: a link that stops delivering fails in seconds, not minutes. */
     val launchDownload: OkHttpClient by lazy {
         http.newBuilder()

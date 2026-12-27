@@ -3,6 +3,7 @@ package app.gamenative.service.gog
 import android.content.Context
 import app.gamenative.data.GOGCredentials
 import app.gamenative.utils.Net
+import app.gamenative.security.NexusGogVault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -23,7 +24,7 @@ import java.io.File
  */
 object GOGAuthManager {
 
-    private val httpClient = Net.http
+    private val httpClient get() = if (tokenUrl == "https://auth.gog.com/token") Net.credentialHttp else Net.http
 
     // Internal for testing - allows tests to override token URL
     @JvmField
@@ -35,7 +36,7 @@ object GOGAuthManager {
 
     fun hasStoredCredentials(context: Context): Boolean {
         val authFile = File(getAuthConfigPath(context))
-        return authFile.exists()
+        return NexusGogVault.exists(authFile)
     }
 
     /**
@@ -85,8 +86,8 @@ object GOGAuthManager {
                 Timber.tag("GOG").d("Received response: HTTP ${response.code}")
                 if (!response.isSuccessful) {
                     val errorBody = response.body?.string() ?: "Unknown error"
-                    Timber.tag("GOG").e("Failed to authenticate: HTTP ${response.code} - $errorBody")
-                    return Result.failure(Exception("Authentication failed: HTTP ${response.code} - $errorBody"))
+                    Timber.tag("GOG").e("Failed to authenticate: HTTP ${response.code}")
+                    return Result.failure(Exception("Authentication failed: HTTP ${response.code}"))
                 }
 
                 val responseBody = response.body?.string() ?: return Result.failure(Exception("Empty response"))
@@ -97,8 +98,8 @@ object GOGAuthManager {
             // Check for error in response
             if (tokenJson.has("error")) {
                 val errorMsg = tokenJson.optString("error_description", "Authentication failed")
-                Timber.tag("GOG").e("GOG authentication failed: $errorMsg")
-                return Result.failure(Exception("Authentication failed: $errorMsg"))
+                Timber.tag("GOG").e("GOG authentication rejected")
+                return Result.failure(Exception("GOG authentication rejected"))
             }
 
             // Extract credentials from response
@@ -132,16 +133,14 @@ object GOGAuthManager {
             }
 
             withContext(Dispatchers.IO) {
-                authFile.writeText(authData.toString(2))
+                NexusGogVault.write(authFile,authData)
             }
-            Timber.tag("GOG").i("GOG authentication successful for user: $userId")
+            Timber.tag("GOG").i("GOG authentication successful")
 
             Result.success(credentials)
         } catch (e: Exception) {
-            val errorMessage = e.message ?: e.javaClass.simpleName
-            Timber.tag("GOG").e(e, "GOG authentication exception: $errorMessage")
-            Timber.tag("GOG").e("Stack trace: ${e.stackTraceToString()}")
-            Result.failure(Exception("Authentication exception: $errorMessage", e))
+            Timber.tag("GOG").w("GOG authentication exception (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("GOG authentication failed"))
         }
     }
 
@@ -158,8 +157,7 @@ object GOGAuthManager {
 
             // Read credentials from file (IO dispatcher)
             val authFile = File(authConfigPath)
-            val authContent = withContext(Dispatchers.IO) { authFile.readText() }
-            val authJson = JSONObject(authContent)
+            val authJson = withContext(Dispatchers.IO) { NexusGogVault.read(authFile) }
 
             // Get Galaxy app credentials
             if (!authJson.has(GOGConstants.GOG_CLIENT_ID)) {
@@ -192,11 +190,11 @@ object GOGAuthManager {
                 username = credentialsJson.optString("username", "GOG User")
             )
 
-            Timber.tag("GOG").d("Retrieved stored credentials for user: ${credentials.userId}")
+            Timber.tag("GOG").d("Retrieved stored credentials")
             Result.success(credentials)
         } catch (e: Exception) {
-            Timber.tag("GOG").e(e, "Failed to get stored credentials")
-            Result.failure(e)
+            Timber.tag("GOG").w("Failed to get stored credentials (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("GOG credential operation failed"))
         }
     }
 
@@ -216,13 +214,12 @@ object GOGAuthManager {
     ): Result<GOGCredentials> {
         return try {
             val authFile = File(getAuthConfigPath(context))
-            if (!authFile.exists()) {
+            if (!NexusGogVault.exists(authFile)) {
                 return Result.failure(Exception("No stored credentials found"))
             }
 
             // Read auth file
-            val authContent = withContext(Dispatchers.IO) { authFile.readText() }
-            val authJson = JSONObject(authContent)
+            val authJson = withContext(Dispatchers.IO) { NexusGogVault.read(authFile) }
 
             // Check if we already have credentials for this game
             if (authJson.has(clientId)) {
@@ -276,7 +273,7 @@ object GOGAuthManager {
             }.use { response ->
                 if (!response.isSuccessful) {
                     val errorBody = response.body?.string() ?: "Unknown error"
-                    Timber.tag("GOG").e("Failed to get game token: HTTP ${response.code} - $errorBody")
+                    Timber.tag("GOG").e("Failed to get game token: HTTP ${response.code}")
                     return Result.failure(Exception("Failed to get game-specific token: HTTP ${response.code}"))
                 }
 
@@ -288,7 +285,7 @@ object GOGAuthManager {
                 authJson.put(clientId, json)
 
                 // Write updated auth file
-                withContext(Dispatchers.IO) { authFile.writeText(authJson.toString(2)) }
+                withContext(Dispatchers.IO) { NexusGogVault.write(authFile,authJson) }
 
                 Timber.tag("GOG").i("Successfully obtained game-specific token for clientId: $clientId")
                 json
@@ -301,8 +298,8 @@ object GOGAuthManager {
                 username = tokenJson.optString("username", "GOG User")
             ))
         } catch (e: Exception) {
-            Timber.tag("GOG").e(e, "Failed to get game-specific credentials")
-            Result.failure(e)
+            Timber.tag("GOG").w("Failed to get game-specific credentials (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("GOG credential operation failed"))
         }
     }
 
@@ -330,7 +327,7 @@ object GOGAuthManager {
             }
         } catch (e: Exception) {
             Timber.tag("GOG").e(e, "Failed to validate credentials")
-            Result.failure(e)
+            Result.failure(Exception("GOG credential operation failed"))
         }
     }
 
@@ -340,11 +337,7 @@ object GOGAuthManager {
     fun clearStoredCredentials(context: Context): Boolean {
         return try {
             val authFile = File(getAuthConfigPath(context))
-            if (authFile.exists()) {
-                authFile.delete()
-            } else {
-                true
-            }
+            NexusGogVault.delete(authFile)
         } catch (e: Exception) {
             Timber.tag("GOG").e(e, "Failed to clear GOG credentials")
             false
@@ -361,13 +354,12 @@ object GOGAuthManager {
     private suspend fun refreshCredentials(context: Context, clientId: String, clientSecret: String): Result<Boolean> {
         return try {
             val authFile = File(getAuthConfigPath(context))
-            if (!authFile.exists()) {
+            if (!NexusGogVault.exists(authFile)) {
                 return Result.failure(Exception("No stored credentials found"))
             }
 
             // Read current credentials
-            val authContent = withContext(Dispatchers.IO) { authFile.readText() }
-            val authJson = JSONObject(authContent)
+            val authJson = withContext(Dispatchers.IO) { NexusGogVault.read(authFile) }
 
             // Get refresh token from Galaxy credentials
             val galaxyCredentials = if (authJson.has(GOGConstants.GOG_CLIENT_ID)) {
@@ -400,7 +392,7 @@ object GOGAuthManager {
             }.use { response ->
                 if (!response.isSuccessful) {
                     val errorBody = response.body?.string() ?: "Unknown error"
-                    Timber.tag("GOG").e("Failed to refresh credentials: HTTP ${response.code} - $errorBody")
+                    Timber.tag("GOG").e("Failed to refresh credentials: HTTP ${response.code}")
                     return Result.failure(Exception("Failed to refresh credentials: HTTP ${response.code}"))
                 }
 
@@ -411,13 +403,13 @@ object GOGAuthManager {
             // Update credentials in auth file
             tokenJson.put("loginTime", System.currentTimeMillis() / 1000.0)
             authJson.put(clientId, tokenJson)
-            withContext(Dispatchers.IO) { authFile.writeText(authJson.toString(2)) }
+            withContext(Dispatchers.IO) { NexusGogVault.write(authFile,authJson) }
 
             Timber.tag("GOG").i("Successfully refreshed credentials for clientId: $clientId")
             Result.success(true)
         } catch (e: Exception) {
-            Timber.tag("GOG").e(e, "Failed to refresh credentials")
-            Result.failure(e)
+            Timber.tag("GOG").w("Failed to refresh credentials (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("GOG credential operation failed"))
         }
     }
 

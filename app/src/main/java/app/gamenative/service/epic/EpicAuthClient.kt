@@ -33,7 +33,7 @@ data class EpicAuthResponse(
 data class EpicEula(val key: String, val version: Int, val locale: String, val title: String, val url: String)
 
 object EpicAuthClient {
-    private val httpClient = Net.http
+    private val httpClient = Net.credentialHttp
 
     /**
      * Authenticate with Epic using authorization code
