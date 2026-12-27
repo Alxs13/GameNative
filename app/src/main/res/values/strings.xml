@@ -3923,4 +3923,12 @@
     <string name="nexus_update_newer">Higher version code and matching reported signer. Android must still verify installation.</string>
     <string name="nexus_update_versions">Installed version code: %1$d · Candidate: %2$d</string>
     <string name="nexus_update_no_install">No automatic download, installation or data removal. SHA-256 must be compared with a separately trusted source.</string>
+    <string name="nexus_bench_title">NEXUS Benchmark</string>
+    <string name="nexus_bench_count">Local measured sessions: %1$d</string>
+    <string name="nexus_bench_previous">Previous measured gameplay: %1$d s</string>
+    <string name="nexus_bench_fps_delta">P10 FPS change: %1$+.1f</string>
+    <string name="nexus_bench_stutter_delta">Stutter change: %1$+.1f percentage points</string>
+    <string name="nexus_bench_not_comparable">No comparison: two distinct sessions of at least 120 seconds with the same known FPS cap and measured metrics are required.</string>
+    <string name="nexus_bench_note">Observational difference only. Scenes, settings and device conditions may differ. No causal improvement established.</string>
+    <string name="nexus_bench_clear">Delete all local summaries for this game</string>
 </resources>

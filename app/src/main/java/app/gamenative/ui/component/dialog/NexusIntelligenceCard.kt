@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import app.gamenative.R
 import app.gamenative.optimize.NexusAdvice
 import app.gamenative.optimize.NexusSessionAdvice
+import app.gamenative.optimize.NexusBenchmark
+import app.gamenative.optimize.NexusBenchmarkSample
 import app.gamenative.optimize.NexusSessionHistory
 import app.gamenative.ui.component.RingTextButton
 import kotlinx.coroutines.Dispatchers
@@ -27,11 +29,12 @@ import kotlin.math.roundToInt
 fun NexusIntelligenceCard(gameId: String) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
-    var sample by remember(gameId) { mutableStateOf<NexusSessionAdvice?>(null) }
+    var sessions by remember(gameId) { mutableStateOf<List<NexusBenchmarkSample>>(emptyList()) }
+    val sample = sessions.firstOrNull()?.summary
     var loaded by remember(gameId) { mutableStateOf(false) }
     var clearing by remember(gameId) { mutableStateOf(false) }
     LaunchedEffect(gameId) {
-        sample = withContext(Dispatchers.IO) { NexusSessionHistory.read(context, gameId) }
+        sessions = withContext(Dispatchers.IO) { NexusSessionHistory.readAll(context, gameId) }
         loaded = true
     }
     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -52,15 +55,29 @@ fun NexusIntelligenceCard(gameId: String) {
                     NexusAdvice.PRESENTATION -> R.string.nexus_intel_present
                     NexusAdvice.INSUFFICIENT -> R.string.nexus_intel_uncertain
                 }), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.nexus_bench_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.nexus_bench_count,sessions.size),style=MaterialTheme.typography.bodySmall)
+                val previous = sessions.getOrNull(1)
+                if (previous != null) {
+                    Text(stringResource(R.string.nexus_bench_previous,previous.summary.gameplaySec),style=MaterialTheme.typography.bodySmall)
+                    previous.summary.fpsP10?.let { Text(stringResource(R.string.nexus_intel_fps,it),style=MaterialTheme.typography.bodySmall) }
+                    val comparison = NexusBenchmark.compare(sessions.first(),previous)
+                    if (comparison == null) Text(stringResource(R.string.nexus_bench_not_comparable),style=MaterialTheme.typography.bodySmall)
+                    else {
+                        comparison.fpsDelta?.let { Text(stringResource(R.string.nexus_bench_fps_delta,it),style=MaterialTheme.typography.bodySmall) }
+                        comparison.stutterPercentagePointDelta?.let { Text(stringResource(R.string.nexus_bench_stutter_delta,it),style=MaterialTheme.typography.bodySmall) }
+                    }
+                }
+                Text(stringResource(R.string.nexus_bench_note),style=MaterialTheme.typography.labelSmall)
                 RingTextButton(enabled = !clearing, onClick = {
                     clearing = true
                     scope.launch {
                         try {
                             withContext(Dispatchers.IO) { NexusSessionHistory.clear(context, gameId) }
-                            sample = withContext(Dispatchers.IO) { NexusSessionHistory.read(context, gameId) }
+                            sessions = withContext(Dispatchers.IO) { NexusSessionHistory.readAll(context, gameId) }
                         } finally { clearing = false }
                     }
-                }) { Text(stringResource(R.string.nexus_intel_clear)) }
+                }) { Text(stringResource(R.string.nexus_bench_clear)) }
             }
             Text(stringResource(R.string.nexus_intel_local), style = MaterialTheme.typography.labelSmall)
         }
