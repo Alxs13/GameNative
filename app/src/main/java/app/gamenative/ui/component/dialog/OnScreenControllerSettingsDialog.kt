@@ -33,6 +33,9 @@ import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import com.winlator.inputcontrols.ControlElement
 import com.winlator.inputcontrols.NexusTouchTuning
+import com.winlator.inputcontrols.NexusHaptics
+import app.gamenative.ui.util.SnackbarManager
+import kotlin.math.roundToInt
 import com.winlator.widget.InputControlsView
 import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.focusOnOpen
@@ -76,6 +79,8 @@ fun OnScreenControllerSettingsDialog(
     var dpadThreshold by remember(profile) { mutableFloatStateOf(initialTuning.dpadThreshold) }
     var touchEdited by remember(profile) { mutableStateOf(false) }
     var sizeMultiplier by remember(profile) { mutableFloatStateOf(1f) }
+    var verticalOffset by remember(profile) { mutableFloatStateOf(0f) }
+    var hapticLevel by remember { mutableFloatStateOf(NexusHaptics.level(context).toFloat()) }
     var opacity by remember { mutableFloatStateOf(controlsView?.overlayOpacity ?: InputControlsView.DEFAULT_OVERLAY_OPACITY) }
     var opacityEdited by remember { mutableStateOf(false) }
 
@@ -114,6 +119,8 @@ fun OnScreenControllerSettingsDialog(
                                 dpadThreshold = 0.30f
                                 touchEdited = true
                                 sizeMultiplier = 1f
+                                verticalOffset = 0f
+                                hapticLevel = 2f
                                 opacity = InputControlsView.DEFAULT_OVERLAY_OPACITY
                                 opacityEdited = true
                             },
@@ -126,21 +133,43 @@ fun OnScreenControllerSettingsDialog(
                         RingIconButton(
                             onClick = {
                                 if (profile != null && controlsView != null) {
-                                    if (touchEdited) NexusTouchTuning.save(context, profile, touchSensitivity, deadzone, dpadThreshold)
-                                    if (sizeMultiplier != 1f) {
-                                        profile.elements.forEach { element ->
-                                            if (element.type in setOf(ControlElement.Type.BUTTON, ControlElement.Type.D_PAD, ControlElement.Type.STICK)) {
-                                                element.scale = (element.scale * sizeMultiplier).coerceIn(0.25f, 3f)
-                                            }
+                                    if (sizeMultiplier != 1f || verticalOffset != 0f) {
+                                        val elements = profile.elements.filter {
+                                            it.type in setOf(ControlElement.Type.BUTTON, ControlElement.Type.D_PAD, ControlElement.Type.STICK)
+                                        }
+                                        val snapshot = elements.map { Triple(it, it.scale, it.y.toInt()) }
+                                        val height = controlsView.height
+                                        if (height <= 0) {
+                                            SnackbarManager.show(context.getString(R.string.nexus_layout_save_failed))
+                                            return@RingIconButton
+                                        }
+                                        if (sizeMultiplier != 1f) elements.forEach {
+                                            it.scale = (it.scale * sizeMultiplier).coerceIn(0.25f, 3f)
+                                        }
+                                        if (verticalOffset != 0f && elements.isNotEmpty()) {
+                                            val top = elements.minOf { it.boundingBox.top }
+                                            val bottom = elements.maxOf { it.boundingBox.bottom }
+                                            val minShift = -top
+                                            val maxShift = height - bottom
+                                            val delta = if (minShift <= maxShift) (height * verticalOffset).roundToInt().coerceIn(minShift, maxShift) else 0
+                                            elements.forEach { it.setY(it.y.toInt() + delta) }
+                                        }
+                                        if (!profile.save()) {
+                                            snapshot.forEach { (element, scale, y) -> element.scale = scale; element.setY(y) }
+                                            controlsView.invalidate()
+                                            SnackbarManager.show(context.getString(R.string.nexus_layout_save_failed))
+                                            return@RingIconButton
                                         }
                                         controlsView.onControlsProfileContentChanged(false)
                                     }
+                                    if (touchEdited) NexusTouchTuning.save(context, profile, touchSensitivity, deadzone, dpadThreshold)
                                     if (opacityEdited) {
                                         PrefManager.setFloat("controls_opacity", opacity)
                                         controlsView.setOverlayOpacity(opacity)
                                     }
                                     controlsView.invalidate()
                                 }
+                                NexusHaptics.save(context, hapticLevel.roundToInt())
                                 onSave(mouseSpeedForSave(initialCursorSpeed, cursorSpeed, cursorSpeedWasEdited))
                             },
                         ) {
@@ -166,6 +195,14 @@ fun OnScreenControllerSettingsDialog(
                         valueRange = 0.60f..1.40f,
                         valueText = multiplierText(sizeMultiplier, locale),
                         onValueChange = { sizeMultiplier = it },
+                    )
+                    SettingsSliderBlock(
+                        title = stringResource(R.string.nexus_touch_vertical),
+                        subtitle = stringResource(R.string.nexus_touch_vertical_desc),
+                        value = verticalOffset,
+                        valueRange = -0.2f..0.2f,
+                        valueText = "${(verticalOffset * 100).roundToInt()}%",
+                        onValueChange = { verticalOffset = it },
                     )
                     SettingsSliderBlock(
                         title = stringResource(R.string.nexus_touch_opacity),
@@ -201,6 +238,20 @@ fun OnScreenControllerSettingsDialog(
                     )
                 }
 
+                SettingsDialogSectionHeader(stringResource(R.string.nexus_haptics_title))
+                SettingsSliderBlock(
+                    title = stringResource(R.string.nexus_haptics_level),
+                    subtitle = stringResource(R.string.nexus_haptics_desc),
+                    value = hapticLevel,
+                    valueRange = 0f..3f,
+                    valueText = stringResource(when (hapticLevel.roundToInt()) {
+                        0 -> R.string.nexus_haptics_off
+                        1 -> R.string.nexus_haptics_light
+                        2 -> R.string.nexus_haptics_normal
+                        else -> R.string.nexus_haptics_strong
+                    }),
+                    onValueChange = { hapticLevel = it.roundToInt().toFloat() },
+                )
                 SettingsDialogSectionHeader(stringResource(R.string.mouse))
 
                 SettingsSliderBlock(

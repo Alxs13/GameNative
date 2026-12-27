@@ -652,6 +652,7 @@ fun XServerScreen(
     val ui = remember { XServerScreenState(container, context) }
     val activity = remember(context) { BrightnessManager.findActivity(context) }
     LaunchedEffect(appId) { GameSessionId.bind() }
+    LaunchedEffect(appId, context) { app.gamenative.powercontrol.NexusThermalGuard.monitor(context) }
 
     DisposableEffect(activity) {
         if (activity == null) return@DisposableEffect onDispose { }

@@ -3841,4 +3841,17 @@
     <string name="nexus_session_online_unavailable">Connect to the internet and sign in to Steam before playing online.</string>
     <string name="nexus_launch_brand">NEXUS Gaming</string>
     <string name="nexus_launch_ready">Installed · Local play</string>
+    <string name="nexus_touch_vertical">Vertical position</string>
+    <string name="nexus_touch_vertical_desc">Move the main controls up or down together, relative to their current positions.</string>
+    <string name="nexus_haptics_title">Haptic feedback</string>
+    <string name="nexus_haptics_level">Touch vibration</string>
+    <string name="nexus_haptics_desc">System vibration styles; strength depends on the device and Android settings.</string>
+    <string name="nexus_haptics_off">Off</string>
+    <string name="nexus_haptics_light">Light</string>
+    <string name="nexus_haptics_normal">Normal</string>
+    <string name="nexus_haptics_strong">Strong</string>
+    <string name="nexus_thermal_title">Thermal protection</string>
+    <string name="nexus_thermal_desc">Warn on severe Android thermal status and limit to 30 FPS when supported. You can change the cap manually.</string>
+    <string name="nexus_thermal_reduced">High thermal load. Frame limit reduced to 30 FPS; allow the device to cool.</string>
+    <string name="nexus_thermal_warning">High thermal load. Lower graphics or FPS, or stop playing and allow the device to cool.</string>
 </resources>

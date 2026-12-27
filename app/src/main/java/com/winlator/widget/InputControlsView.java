@@ -35,6 +35,7 @@ import app.gamenative.data.ShooterModeConfig;
 import com.winlator.inputcontrols.Binding;
 import com.winlator.inputcontrols.BindingCombo;
 import com.winlator.inputcontrols.ControlElement;
+import com.winlator.inputcontrols.NexusHaptics;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.ExternalController;
 import com.winlator.inputcontrols.ExternalControllerBinding;
@@ -80,6 +81,7 @@ public class InputControlsView extends View {
     private float offsetY;
     private ControlElement selectedElement;
     private volatile ControlsProfile profile;
+    private final NexusHaptics nexusHaptics = new NexusHaptics();
     // Retained while the overlay controls are hidden so gyro can keep targeting the active gamepad.
     private ControlsProfile gyroProfile;
     private float overlayOpacity = DEFAULT_OVERLAY_OPACITY;
@@ -1366,7 +1368,7 @@ public class InputControlsView extends View {
                     commitGamepadState();
                 }
                 applyShooterMouseInputMode();
-                performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                nexusHaptics.pulse(this);
                 invalidate();
                 return true;
             }
@@ -1381,7 +1383,7 @@ public class InputControlsView extends View {
             // Skip hidden sticks in container shooter mode
             if (isStickHiddenByShooterMode(element)) continue;
             if (element.handleTouchDown(pointerId, x, y)) {
-                performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                nexusHaptics.pulse(this);
                 handled = true;
                 if (allowButtonLookThrough
                         && element.getType() == ControlElement.Type.BUTTON
@@ -1584,7 +1586,7 @@ public class InputControlsView extends View {
                     boolean lookThroughCandidate = false;
                     for (ControlElement element : profile.getElements()) {
                         if (element.handleTouchDown(pointerId, x, y)) {
-                            performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                            nexusHaptics.pulse(this);
                             handled = true;
                             if (event.getToolType(actionIndex) == MotionEvent.TOOL_TYPE_FINGER
                                     && element.getType() == ControlElement.Type.BUTTON

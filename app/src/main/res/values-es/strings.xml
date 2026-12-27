@@ -3713,4 +3713,17 @@
     <string name="nexus_session_online_unavailable">Conéctate a internet e inicia sesión en Steam antes de jugar en línea.</string>
     <string name="nexus_launch_brand">NEXUS Gaming</string>
     <string name="nexus_launch_ready">Instalado · Ejecución local</string>
+    <string name="nexus_touch_vertical">Altura de los controles</string>
+    <string name="nexus_touch_vertical_desc">Sube o baja los controles principales respecto a su posición actual.</string>
+    <string name="nexus_haptics_title">Respuesta háptica</string>
+    <string name="nexus_haptics_level">Vibración al tocar</string>
+    <string name="nexus_haptics_desc">Patrones del sistema. Su intensidad depende del dispositivo y los ajustes de Android.</string>
+    <string name="nexus_haptics_off">Desactivada</string>
+    <string name="nexus_haptics_light">Suave</string>
+    <string name="nexus_haptics_normal">Normal</string>
+    <string name="nexus_haptics_strong">Fuerte</string>
+    <string name="nexus_thermal_title">Protección térmica</string>
+    <string name="nexus_thermal_desc">Avisa ante calor severo detectado por Android y limita a 30 FPS si es compatible. Puedes ajustar el límite manualmente.</string>
+    <string name="nexus_thermal_reduced">Carga térmica elevada. Límite reducido a 30 FPS; deja enfriar el dispositivo.</string>
+    <string name="nexus_thermal_warning">Carga térmica elevada. Reduce gráficos o FPS, o deja de jugar y permite que el dispositivo se enfríe.</string>
 </resources>
