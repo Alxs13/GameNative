@@ -146,6 +146,15 @@ class ModArchiveExtractorTest {
         assertTrue(ModArchiveExtractor.isUnsafeArchivePath("C:/absolute/file.txt"))
     }
 
+    @Test
+    fun extractZip_rejectsCaseCollisionsBeforeWritingFiles() = runBlocking {
+        val archive = File(tempDir, "case.zip")
+        zip(archive, "Data/a.txt" to "one", "Data/A.TXT" to "two")
+        val destination = File(tempDir, "out-case")
+        assertTrue(runCatching { ModArchiveExtractor.extract(archive, destination) }.isFailure)
+        assertTrue(!destination.exists())
+    }
+
     private fun zip(file: File, vararg entries: Pair<String, String>) {
         ZipOutputStream(file.outputStream()).use { zip ->
             entries.forEach { (path, content) ->

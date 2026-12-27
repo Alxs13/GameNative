@@ -152,14 +152,18 @@ object ModArchiveExtractor {
             val totalEntries = zip.size()
             if (totalEntries > MAX_ENTRIES) throw IOException("Archive has too many entries")
             var totalBytes = 0L
+            val namespace = ModArchiveNamespaceGuard()
             zip.entries().asSequence().forEach { entry ->
+                namespace.register(normalizeArchivePath(entry.name), entry.isDirectory)
+                safeDestination(destination, entry.name)
                 if (!entry.isDirectory && entry.size > 0L) {
-                    totalBytes += entry.size
-                    if (totalBytes > MAX_EXPANDED_BYTES) {
+                    if (entry.size > MAX_EXPANDED_BYTES - totalBytes) {
                         throw IOException("Archive expands beyond the safety limit")
                     }
+                    totalBytes += entry.size
                 }
             }
+            if (totalBytes > destination.usableSpace) throw IOException("Insufficient storage for mod extraction")
             zip.entries().asSequence().forEach { entry ->
                 if (entries.size >= MAX_ENTRIES) throw IOException("Archive has too many entries")
                 val outFile = safeDestination(destination, entry.name)
@@ -215,6 +219,8 @@ object ModArchiveExtractor {
         onProgress: (ModArchiveExtractionProgress) -> Unit,
     ): List<ModArchiveEntry> {
         val fileName = sanitizePreservedFileName(preservedFileName) ?: archiveFile.name.removeSuffix(".part")
+        ModArchiveNamespaceGuard().register(normalizeArchivePath(fileName), false)
+        if (archiveFile.length() > destination.usableSpace) throw IOException("Insufficient storage for mod extraction")
         val outFile = safeDestination(destination, fileName)
         outFile.parentFile?.mkdirs()
         var copiedBytes = 0L
@@ -246,6 +252,7 @@ object ModArchiveExtractor {
     ): List<ModArchiveEntry> {
         val entries = mutableListOf<ModArchiveEntry>()
         var expandedBytes = 0L
+        val namespace = ModArchiveNamespaceGuard()
         val archive = try {
             Archive.readNew()
         } catch (e: LinkageError) {
@@ -277,7 +284,9 @@ object ModArchiveExtractor {
                 val entryName = archiveEntryName(entry)
                 val outFile = safeDestination(destination, entryName)
                 val normalized = normalizeArchivePath(entryName)
-                when (ArchiveEntry.filetype(entry)) {
+                val entryType = ArchiveEntry.filetype(entry)
+                namespace.register(normalized, entryType == ArchiveEntry.AE_IFDIR)
+                when (entryType) {
                     ArchiveEntry.AE_IFDIR -> {
                         outFile.mkdirs()
                         entries += ModArchiveEntry(normalized, true, 0L)
