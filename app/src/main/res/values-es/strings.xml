@@ -3711,4 +3711,6 @@
     <string name="nexus_session_disconnected">Sesión Steam desconectada</string>
     <string name="nexus_session_offline_unavailable">Para jugar offline necesitas el juego instalado y credenciales Steam guardadas.</string>
     <string name="nexus_session_online_unavailable">Conéctate a internet e inicia sesión en Steam antes de jugar en línea.</string>
+    <string name="nexus_launch_brand">NEXUS Gaming</string>
+    <string name="nexus_launch_ready">Instalado · Ejecución local</string>
 </resources>

@@ -1,6 +1,7 @@
 package app.gamenative.ui.component.dialog
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -23,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
 import app.gamenative.ui.component.RingTextButton
@@ -49,12 +52,18 @@ fun NexusLaunchLayoutDialog(
     )
     ThemedAlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.nexus_launch_title)) },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("BEE GAMES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.nexus_launch_brand), style = MaterialTheme.typography.headlineSmall)
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(gameName, style = MaterialTheme.typography.titleLarge)
+                        Text(gameName, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.nexus_launch_ready), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         if (steamGame) Text(
                             stringResource(if (steamOnline) R.string.nexus_session_connected else R.string.nexus_session_disconnected),
                             style = MaterialTheme.typography.labelMedium,
@@ -89,14 +98,20 @@ fun NexusLaunchLayoutDialog(
                 }
                 Text(stringResource(R.string.nexus_launch_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 modes.forEach { (id, title, description) ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable(enabled = !busy) { mode = id }.padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, if (mode == id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        RadioButton(selected = mode == id, onClick = null, enabled = !busy)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(
+                            Modifier.fillMaxWidth().clickable(enabled = !busy) { mode = id }.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = mode == id, onClick = null, enabled = !busy)
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }

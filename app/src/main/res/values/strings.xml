@@ -3839,4 +3839,6 @@
     <string name="nexus_session_disconnected">Steam session disconnected</string>
     <string name="nexus_session_offline_unavailable">Offline play needs an installed game and previously saved Steam credentials.</string>
     <string name="nexus_session_online_unavailable">Connect to the internet and sign in to Steam before playing online.</string>
+    <string name="nexus_launch_brand">NEXUS Gaming</string>
+    <string name="nexus_launch_ready">Installed · Local play</string>
 </resources>
