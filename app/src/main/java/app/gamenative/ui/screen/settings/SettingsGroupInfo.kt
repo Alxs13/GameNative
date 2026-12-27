@@ -38,6 +38,14 @@ fun SettingsGroupInfo() {
             subtitle = { Text(stringResource(R.string.nexus_support_subtitle)) },
             onClick = { showNexusSupport = true },
         )
+        var showNexusPortable by rememberSaveable { mutableStateOf(false) }
+        if (showNexusPortable) app.gamenative.ui.component.dialog.NexusPortableCloudDialog(onDismiss = { showNexusPortable = false })
+        SettingsMenuLink(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.nexus_portable_title)) },
+            subtitle = { Text(stringResource(R.string.nexus_portable_subtitle)) },
+            onClick = { showNexusPortable = true },
+        )
         var showNexusUpdate by rememberSaveable { mutableStateOf(false) }
         if (showNexusUpdate) app.gamenative.ui.component.dialog.NexusUpdateDialog(onDismiss = { showNexusUpdate = false })
         SettingsMenuLink(

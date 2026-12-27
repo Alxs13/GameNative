@@ -3841,4 +3841,17 @@
     <string name="nexus_stream_get">Ver ficha oficial de la tienda</string>
     <string name="nexus_stream_launch_failed">No se pudo abrir el cliente o la ficha de la tienda.</string>
     <string name="nexus_stream_refresh">Actualizar estado de clientes y red</string>
+    <string name="nexus_portable_title">NEXUS Cloud · Archivos portátiles</string>
+    <string name="nexus_portable_subtitle">Transferencia manual cifrada mediante tu proveedor de documentos</string>
+    <string name="nexus_portable_note">Elige un archivo exportado de partida, perfil o configuración de hasta 16 MiB. Usa una frase de contraseña fuerte y única de al menos 12 caracteres; perderla implica perder el acceso. Tú eliges el destino. Sin subida automática, sincronización, restauración en juegos ni resolución de conflictos. Los archivos descifrados quedan en texto claro.</string>
+    <string name="nexus_portable_encrypt">Cifrar</string>
+    <string name="nexus_portable_decrypt">Descifrar</string>
+    <string name="nexus_portable_pick">Seleccionar archivo de origen</string>
+    <string name="nexus_portable_picked">Origen seleccionado · cambiar</string>
+    <string name="nexus_portable_passphrase">Frase de contraseña (12–128 caracteres)</string>
+    <string name="nexus_portable_prepare">Preparar archivo</string>
+    <string name="nexus_portable_ready">Archivo preparado. Selecciona un destino nuevo.</string>
+    <string name="nexus_portable_failed">No se pudo preparar o guardar. Revisa tamaño, formato, contraseña y destino. Podría quedar un archivo parcial que debas eliminar.</string>
+    <string name="nexus_portable_saved">Archivo escrito en el destino seleccionado.</string>
+    <string name="nexus_portable_save">Guardar archivo</string>
 </resources>

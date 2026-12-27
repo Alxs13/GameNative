@@ -3969,4 +3969,17 @@
     <string name="nexus_stream_get">View official store listing</string>
     <string name="nexus_stream_launch_failed">Could not open selected client or store listing.</string>
     <string name="nexus_stream_refresh">Refresh client and network status</string>
+    <string name="nexus_portable_title">NEXUS Cloud · Portable files</string>
+    <string name="nexus_portable_subtitle">Encrypted manual transfer through your document provider</string>
+    <string name="nexus_portable_note">Choose an exported save, profile or configuration file up to 16 MiB. Use a unique strong passphrase of at least 12 characters; losing it means losing access. You choose the storage destination. No automatic upload, sync, game restore or conflict resolution. Decrypted files are plaintext.</string>
+    <string name="nexus_portable_encrypt">Encrypt</string>
+    <string name="nexus_portable_decrypt">Decrypt</string>
+    <string name="nexus_portable_pick">Select source file</string>
+    <string name="nexus_portable_picked">Source selected · change</string>
+    <string name="nexus_portable_passphrase">Passphrase (12–128 characters)</string>
+    <string name="nexus_portable_prepare">Prepare file</string>
+    <string name="nexus_portable_ready">File prepared. Select a new destination.</string>
+    <string name="nexus_portable_failed">File preparation or saving failed. Check size, format, passphrase and destination. A partial output file may need removal.</string>
+    <string name="nexus_portable_saved">File written to selected destination.</string>
+    <string name="nexus_portable_save">Save file</string>
 </resources>
