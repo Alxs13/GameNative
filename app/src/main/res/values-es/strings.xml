@@ -3687,4 +3687,17 @@
     <string name="nexus_layout_library_title">Tus distribuciones de controles</string>
     <string name="nexus_layout_library_desc">Guarda una copia con nombre de tus controles, incluidas letras, asignaciones y posiciones. Aplícala a otro juego o expórtala.</string>
     <string name="nexus_layout_save_copy">Guardar distribución como perfil</string>
+    <string name="nexus_launch_title">Elige tus controles</string>
+    <string name="nexus_launch_current">Distribución actual</string>
+    <string name="nexus_launch_current_desc">Conserva los controles que ya personalizaste.</string>
+    <string name="nexus_launch_gamepad">Mando clásico</string>
+    <string name="nexus_launch_gamepad_desc">ABXY, cruceta y joysticks.</string>
+    <string name="nexus_launch_desktop">Escritorio</string>
+    <string name="nexus_launch_desktop_desc">WASD, flechas, E/Q, clics del ratón y teclado.</string>
+    <string name="nexus_launch_fps">Primera persona</string>
+    <string name="nexus_launch_fps_desc">Movimiento y gestos de cámara, interacción y ratón.</string>
+    <string name="nexus_launch_original">Distribución original</string>
+    <string name="nexus_launch_original_desc">Recupera la distribución previa a los modos nuevos.</string>
+    <string name="nexus_launch_play">Jugar</string>
+    <string name="nexus_launch_layout_error">No se pudieron aplicar los controles. No se inició el juego.</string>
 </resources>

@@ -3815,4 +3815,17 @@
     <string name="nexus_layout_library_title">Your controller layouts</string>
     <string name="nexus_layout_library_desc">Save a named copy of the current controls, including button labels, bindings and positions. Apply it to another game or export it.</string>
     <string name="nexus_layout_save_copy">Save current layout as a profile</string>
+    <string name="nexus_launch_title">Choose controls</string>
+    <string name="nexus_launch_current">Current layout</string>
+    <string name="nexus_launch_current_desc">Keep your existing customized controls.</string>
+    <string name="nexus_launch_gamepad">Gamepad</string>
+    <string name="nexus_launch_gamepad_desc">Classic ABXY, D-pad and sticks.</string>
+    <string name="nexus_launch_desktop">Desktop</string>
+    <string name="nexus_launch_desktop_desc">WASD, arrows, E/Q, mouse buttons and keyboard.</string>
+    <string name="nexus_launch_fps">First person</string>
+    <string name="nexus_launch_fps_desc">Movement and camera gestures, interaction and mouse buttons.</string>
+    <string name="nexus_launch_original">Original layout</string>
+    <string name="nexus_launch_original_desc">Restore the layout used before switching presets.</string>
+    <string name="nexus_launch_play">Play</string>
+    <string name="nexus_launch_layout_error">Unable to apply controls. Your game was not started.</string>
 </resources>

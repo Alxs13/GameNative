@@ -2080,6 +2080,16 @@ abstract class BaseAppScreen {
 
         val launchActivity = context as? android.app.Activity
         var showReadiness by remember { mutableStateOf(false) }
+        var showInputChoice by remember(appId) { mutableStateOf(false) }
+        var applyingInputChoice by remember(appId) { mutableStateOf(false) }
+        fun continueGameLaunch() {
+            if (isInstalledState && !isDownloadingState && !isHtml5) {
+                showInputChoice = true
+            } else {
+                onDownloadInstallClick(context, libraryItem, onClickPlay)
+                uiScope.launch { delay(100); performStateRefresh(true) }
+            }
+        }
 
         // Render the common UI
         app.gamenative.ui.screen.library.AppScreenContent(
@@ -2133,11 +2143,7 @@ abstract class BaseAppScreen {
                 if (app.gamenative.launch.LaunchReadiness.pending) {
                     showReadiness = true
                 } else {
-                    onDownloadInstallClick(context, libraryItem, onClickPlay)
-                    uiScope.launch {
-                        delay(100)
-                        performStateRefresh(true)
-                    }
+                    continueGameLaunch()
                 }
             },
             onPauseResumeClick = {
@@ -2215,13 +2221,43 @@ abstract class BaseAppScreen {
             app.gamenative.launch.LaunchReadiness.Prompt(launchActivity) {
                 showReadiness = false
                 if (!app.gamenative.launch.LaunchReadiness.pending) {
-                    onDownloadInstallClick(context, libraryItem, onClickPlay)
-                    uiScope.launch {
-                        delay(100)
-                        performStateRefresh(true)
-                    }
+                    continueGameLaunch()
                 }
             }
+        }
+
+        if (showInputChoice) {
+            app.gamenative.ui.component.dialog.NexusLaunchLayoutDialog(
+                gameName = libraryItem.name,
+                busy = applyingInputChoice,
+                onDismiss = { if (!applyingInputChoice) showInputChoice = false },
+                onSelect = { mode ->
+                    if (!applyingInputChoice) {
+                        applyingInputChoice = true
+                        uiScope.launch {
+                            try {
+                                if (mode != "current") withContext(Dispatchers.IO) {
+                                    val container = ContainerUtils.getOrCreateContainer(context, appId)
+                                    val manager = PluviaApp.inputControlsManager
+                                        ?: com.winlator.inputcontrols.InputControlsManager(context)
+                                    app.gamenative.inputcontrols.ControlProfileService.selectNexusLaunchLayout(context, container, manager, mode)
+                                }
+                                showInputChoice = false
+                                onDownloadInstallClick(context, libraryItem, onClickPlay)
+                                delay(100)
+                                performStateRefresh(true)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Timber.e(e, "Unable to apply launch controls")
+                                SnackbarManager.show(context.getString(R.string.nexus_launch_layout_error))
+                            } finally {
+                                applyingInputChoice = false
+                            }
+                        }
+                    }
+                },
+            )
         }
 
         // Show container config dialog if needed

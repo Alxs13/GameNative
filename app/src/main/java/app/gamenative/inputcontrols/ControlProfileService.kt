@@ -118,6 +118,56 @@ object ControlProfileService {
         }
     }
 
+    /** Store one independent editable layout per game and input mode. */
+    fun selectNexusLaunchLayout(context: Context, container: Container, manager: InputControlsManager, mode: String) {
+        if (mode == "current") return
+        val original = container.getExtra("nexusLaunchOriginalId", "")
+        val previous = ensureWorkingProfile(context, container, manager)
+            ?: throw IOException("No active control profile")
+        val originalId = original.ifEmpty { previous.id.toString() }
+        val key = "nexusLaunchProfile_" + mode
+        val storedId = if (mode == "original") originalId else container.getExtra(key, "")
+        val existing = storedId.toIntOrNull()?.let { manager.getProfile(it) }
+            ?.takeIf { !it.isListed && it.gameOwnerId == container.id }
+        if (existing != null) {
+            val oldExtra = container.extraData?.let { JSONObject(it.toString()) }
+            try {
+                container.putExtra("profileId", existing.id.toString())
+                if (!container.saveDataChecked()) throw IOException("Unable to select controls")
+            } catch (error: Exception) {
+                container.extraData = oldExtra
+                throw error
+            }
+            return
+        }
+        if (mode == "original") throw IOException("Original controls are no longer available")
+        val asset = when (mode) {
+            "gamepad" -> "inputcontrols/profiles/controls-3.icp"
+            "desktop" -> "nexus-presets/desktop.icp"
+            "fps" -> "nexus-presets/fps.icp"
+            else -> throw IllegalArgumentException("Unknown control layout")
+        }
+        val source = context.assets.open(asset).bufferedReader().use { JSONObject(it.readText()) }
+        validateElements(source)
+        val json = readProfileJson(context, previous)
+        val id = manager.nextProfileId()
+        json.put("id", id)
+        json.put("name", source.getString("name"))
+        json.put(KEY_SCHEMA_VERSION, SCHEMA_VERSION)
+        json.put(KEY_LISTED, false)
+        json.put(KEY_GAME_OWNER_ID, container.id)
+        json.remove(KEY_LIBRARY_PROFILE_ID)
+        json.remove(KEY_SECTION_SOURCES)
+        copySections(source, json, setOf(ControlProfileSection.ON_SCREEN))
+        json.put(ControlsProfile.KEY_AUTO_FIT_LAYOUT, true)
+        json.put(KEY_INCLUDED_SECTIONS, sectionArray(allStoredSections(json)))
+        saveWorkingProfile(context, container, json) {
+            container.putExtra("nexusLaunchOriginalId", originalId)
+            container.putExtra(key, id.toString())
+        }
+        manager.reloadProfiles()
+    }
+
     fun ensureWorkingProfile(
         context: Context,
         container: Container,
