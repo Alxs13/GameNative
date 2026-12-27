@@ -1,0 +1,21 @@
+name: NEXUS local signing gate tests
+on:
+  push:
+    branches: [nexus-release-candidate]
+    paths:
+      - 'tools/sign-nexus-local.sh'
+      - 'tools/test-nexus-local-signing.py'
+      - '.github/workflows/nexus-signing-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signing-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash -n tools/sign-nexus-local.sh
+      - run: python3 tools/test-nexus-local-signing.py
