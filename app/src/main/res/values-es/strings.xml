@@ -3718,4 +3718,19 @@
     <string name="nexus_engine_webview">WebView · HTML5</string>
     <string name="nexus_engine_webview_desc">Utiliza el perfil HTML5 del juego. Los controles de Windows no se aplican.</string>
     <string name="nexus_engine_settings">Ajustes de ejecución y gráficos</string>
+    <string name="nexus_perf_title">NEXUS Performance · Diagnóstico</string>
+    <string name="nexus_perf_reading">Leyendo sensores del dispositivo…</string>
+    <string name="nexus_perf_unknown">No disponible</string>
+    <string name="nexus_perf_memory">RAM disponible: %1$s / %2$s</string>
+    <string name="nexus_perf_storage">Almacenamiento interno libre: %1$s</string>
+    <string name="nexus_perf_battery">Batería: %1$s</string>
+    <string name="nexus_perf_thermal">Estado térmico: %1$s</string>
+    <string name="nexus_perf_thermal_normal">Sin limitación o leve</string>
+    <string name="nexus_perf_thermal_moderate">Limitación moderada</string>
+    <string name="nexus_perf_thermal_severe">Limitación severa o superior</string>
+    <string name="nexus_perf_warn_heat">Estrés térmico elevado. Deja enfriar el dispositivo antes de jugar.</string>
+    <string name="nexus_perf_warn_memory">Android indica poca memoria. Considera cerrar aplicaciones sin uso.</string>
+    <string name="nexus_perf_warn_storage">Menos de 2 GiB internos libres. Revisa el espacio antes de jugar.</string>
+    <string name="nexus_perf_warn_battery">Batería baja. Considera cargarla antes de jugar.</string>
+    <string name="nexus_perf_advisory">Diagnóstico local orientativo. No cambia ajustes ni garantiza compatibilidad o FPS.</string>
 </resources>
