@@ -3696,6 +3696,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             twoFactorAuth: String? = null,
             emailAuth: String? = null,
             clientId: Long? = null,
+            persistSession: Boolean = true,
         ) {
             val steamUser = instance!!._steamUser!!
 
@@ -3715,22 +3716,10 @@ class SteamService : Service(), IChallengeUrlChanged {
 //                )
 //            }
 
-            PrefManager.username = username
-
-            if ((password != null && rememberSession) || refreshToken != null) {
-                if (accessToken != null) {
-                    PrefManager.accessToken = accessToken
-                }
-
-                if (refreshToken != null) {
-                    PrefManager.refreshToken = refreshToken
-                }
-
-                if (clientId != null) {
-                    PrefManager.clientId = clientId
-                }
+            require(!refreshToken.isNullOrBlank() || !password.isNullOrBlank()) { "Missing Steam authentication data" }
+            if (persistSession) {
+                PrefManager.saveSteamSession(username,accessToken,refreshToken,clientId,rememberSession)
             }
-
             val event = SteamEvent.LogonStarted(username)
             PluviaApp.events.emit(event)
 
@@ -3776,7 +3765,7 @@ class SteamService : Service(), IChallengeUrlChanged {
 
                     val pollResult = authSession.pollingWaitForResult().await()
 
-                    if (pollResult.accountName.isEmpty() && pollResult.refreshToken.isEmpty()) {
+                    if (pollResult.accountName.isBlank() || pollResult.refreshToken.isBlank()) {
                         throw Exception("No account name or refresh token received.")
                     }
 
@@ -4863,18 +4852,36 @@ class SteamService : Service(), IChallengeUrlChanged {
 
         var isAutoLoggingIn = false
 
-        if (SteamUtils.hasStoredCredentials()) {
-            isAutoLoggingIn = true
-
-            login(
-                username = PrefManager.username,
-                refreshToken = PrefManager.refreshToken,
-                rememberSession = true,
-            )
+        var credentialReadFailed = false
+        if (!isLoggingOut && SteamUtils.hasStoredCredentials()) {
+            try {
+                val username = PrefManager.username
+                val refresh = PrefManager.refreshToken
+                if (username.isNotBlank() && refresh.isNotBlank()) {
+                    login(
+                        username = username,
+                        refreshToken = refresh,
+                        rememberSession = true,
+                        persistSession = false,
+                    )
+                    isAutoLoggingIn = true
+                } else {
+                    credentialReadFailed = true
+                }
+            } catch (e: Exception) {
+                // A local Keystore or preference failure is not a confirmed remote revocation.
+                // Preserve the stored record for diagnosis; never log tokens.
+                Timber.w("Steam stored session could not be read or started (%s)", e.javaClass.simpleName)
+                credentialReadFailed = true
+            }
         }
 
         val event = SteamEvent.Connected(isAutoLoggingIn)
         PluviaApp.events.emit(event)
+        if (credentialReadFailed) {
+            _loginResult = LoginResult.Failed
+            PluviaApp.events.emit(SteamEvent.LogonEnded(PrefManager.username, LoginResult.Failed, "Stored Steam session unavailable; sign in again"))
+        }
     }
 
     private fun onDisconnected(callback: DisconnectedCallback) {
@@ -5137,6 +5144,7 @@ class SteamService : Service(), IChallengeUrlChanged {
 
             else -> {
                 if (shouldClearUserDataForLoggedOnFailure(callback.result)) {
+                    Timber.w("Steam rejected stored authentication: %s",callback.result.name)
                     PrefManager.clearSteamSessionPreferences()
                 }
 
@@ -5146,7 +5154,8 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
         }
 
-        val event = SteamEvent.LogonEnded(PrefManager.username, _loginResult)
+        val event = SteamEvent.LogonEnded(PrefManager.username, _loginResult,
+            if (_loginResult == LoginResult.Failed) callback.result.name else null)
         PluviaApp.events.emit(event)
     }
 

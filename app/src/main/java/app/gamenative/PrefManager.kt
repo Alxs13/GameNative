@@ -1044,6 +1044,26 @@ object PrefManager {
             setPref(USER_NAME, value)
         }
 
+    /** The account name and encrypted token pair must become durable together before logOn. */
+    fun saveSteamSession(username: String, accessToken: String?, refreshToken: String?,
+                         clientId: Long?, remember: Boolean) {
+        require(username.isNotBlank())
+        val record = app.gamenative.security.NexusSteamSessionWrite.prepare(
+            accessToken,refreshToken,clientId,remember,Crypto::encrypt,
+        )
+        runBlocking {
+            // Unlike best-effort general preferences, a failed session write must reach the caller.
+            dataStore.edit { pref ->
+                pref[USER_NAME] = username
+                if (record.access == null) pref.remove(ACCESS_TOKEN_ENC) else pref[ACCESS_TOKEN_ENC] = record.access
+                if (record.refresh == null) pref.remove(REFRESH_TOKEN_ENC) else pref[REFRESH_TOKEN_ENC] = record.refresh
+                if (record.clientId == null) pref.remove(CLIENT_ID) else pref[CLIENT_ID] = record.clientId
+                pref.remove(stringPreferencesKey("access_token"))
+                pref.remove(stringPreferencesKey("refresh_token"))
+            }
+        }
+    }
+
     private val ACCESS_TOKEN_ENC = byteArrayPreferencesKey("access_token_enc")
     var accessToken: String
         get() {
