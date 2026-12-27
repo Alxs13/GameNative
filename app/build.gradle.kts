@@ -241,7 +241,14 @@ android {
                 // (gradle.properties) but has finished compiling by the time the tests run
                 it.maxParallelForks = 2
                 it.maxHeapSize = "3g"
-                it.testLogging { events("started", "failed") }
+                it.testLogging {
+                    events("started", "failed")
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                    showCauses = true
+                    showStackTraces = true
+                }
+                // Robolectric dynamically resolves its instrumented SDK outside Gradle dependency resolution.
+                it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
                 // downloads and installs every manifest.json entry; run with -PmanifestTests
                 if (!project.hasProperty("manifestTests")) {
                     it.exclude("**/ManifestIdCorrelationTest*")

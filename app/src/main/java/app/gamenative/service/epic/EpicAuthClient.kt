@@ -61,7 +61,7 @@ object EpicAuthClient {
             val body = response.body?.string() ?: ""
 
             if (!response.isSuccessful) {
-                Timber.e("Authentication failed: ${response.code} - $body")
+                Timber.e("Authentication failed: HTTP ${response.code}")
                 return@withContext Result.failure(Exception("HTTP ${response.code}: $body"))
             }
 
@@ -70,7 +70,7 @@ object EpicAuthClient {
             if (json.has("errorCode")) {
                 val errorCode = json.getString("errorCode")
                 val errorMessage = json.optString("errorMessage", "Authentication failed")
-                Timber.e("Epic auth error: $errorCode - $errorMessage")
+                Timber.e("Epic authentication rejected")
                 return@withContext Result.failure(Exception("$errorCode: $errorMessage"))
             }
 
@@ -86,7 +86,7 @@ object EpicAuthClient {
             Timber.i("Successfully authenticated with Epic")
             Result.success(authResponse)
         } catch (e: Exception) {
-            Timber.e(e, "Failed to authenticate with Epic")
+            Timber.w("Failed to authenticate with Epic (%s)",e.javaClass.simpleName)
             Result.failure(e)
         }
     }
@@ -117,7 +117,7 @@ object EpicAuthClient {
             val body = response.body?.string() ?: ""
 
             if (!response.isSuccessful) {
-                Timber.e("Token refresh failed: ${response.code} - $body")
+                Timber.e("Token refresh failed: HTTP ${response.code}")
                 return@withContext Result.failure(Exception("HTTP ${response.code}: $body"))
             }
 
@@ -126,7 +126,7 @@ object EpicAuthClient {
             if (json.has("errorCode")) {
                 val errorCode = json.getString("errorCode")
                 val errorMessage = json.optString("errorMessage", "Token refresh failed")
-                Timber.e("Epic token refresh error: $errorCode - $errorMessage")
+                Timber.e("Epic token refresh rejected")
                 return@withContext Result.failure(Exception("$errorCode: $errorMessage"))
             }
 
@@ -142,7 +142,7 @@ object EpicAuthClient {
             Timber.i("Successfully refreshed Epic token")
             Result.success(authResponse)
         } catch (e: Exception) {
-            Timber.e(e, "Failed to refresh Epic token")
+            Timber.w("Failed to refresh Epic token (%s)",e.javaClass.simpleName)
             Result.failure(e)
         }
     }

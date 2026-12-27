@@ -3,6 +3,7 @@ package app.gamenative.service.epic
 import android.content.Context
 import app.gamenative.data.EpicCredentials
 import app.gamenative.data.EpicGameToken
+import app.gamenative.security.NexusProviderVault
 import app.gamenative.utils.sanitizeForFilename
 import org.json.JSONObject
 import timber.log.Timber
@@ -12,6 +13,7 @@ import java.io.File
  * Manages Epic Games authentication and account operations.
  */
 object EpicAuthManager {
+    private val credentialVault = NexusProviderVault("bee_nexus_epic_v1","epic")
 
     // Denuvo ownership tokens are valid ~30 minutes and the endpoint is rate-limited
     // (~5 requests / 24h / game). Cache to disk and re-use a few minutes under the
@@ -53,21 +55,18 @@ object EpicAuthManager {
 
     fun hasStoredCredentials(context: Context): Boolean {
         val credentialsFile = File(getCredentialsFilePath(context))
-        return credentialsFile.exists()
+        return credentialVault.exists(credentialsFile)
     }
 
         /**
          * Clear stored credentials (logout)
          */
+        @Synchronized
         fun clearStoredCredentials(context: Context): Boolean {
             return try {
                 clearOwnershipTokenCache(context)
                 val authFile = File(getCredentialsFilePath(context))
-                if (authFile.exists()) {
-                    authFile.delete()
-                } else {
-                    true
-                }
+                credentialVault.delete(authFile)
             } catch (e: Exception) {
                 Timber.e(e, "Failed to clear Epic credentials")
                 false
@@ -115,8 +114,8 @@ object EpicAuthManager {
 
             if (authResult.isFailure) {
                 val error = authResult.exceptionOrNull()
-                Timber.e(error, "Epic authentication failed: ${error?.message}")
-                return Result.failure(error ?: Exception("Authentication failed"))
+                Timber.w("Epic authentication failed")
+                return Result.failure(Exception("Epic authentication failed"))
             }
 
             val authResponse = authResult.getOrNull()!!
@@ -132,11 +131,11 @@ object EpicAuthManager {
 
             saveCredentials(context, credentials)
 
-            Timber.i("Epic authentication successful: ${credentials.displayName}")
+            Timber.i("Epic authentication successful")
             Result.success(credentials)
         } catch (e: Exception) {
-            Timber.e(e, "Epic authentication exception: ${e.message}")
-            Result.failure(Exception("Authentication exception: ${e.message}", e))
+            Timber.w("Epic authentication exception (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("Epic authentication failed"))
         }
     }
 
@@ -163,7 +162,7 @@ object EpicAuthManager {
 
                 if (refreshResult.isFailure) {
                     Timber.e("Failed to refresh token")
-                    return Result.failure(Exception("Failed to refresh expired token: ${refreshResult.exceptionOrNull()?.message}"))
+                    return Result.failure(Exception("Failed to refresh expired Epic token"))
                 }
 
                 val authResponse = refreshResult.getOrNull()!!
@@ -183,8 +182,8 @@ object EpicAuthManager {
 
             Result.success(credentials)
         } catch (e: Exception) {
-            Timber.e(e, "Error getting Epic credentials: ${e.message}")
-            Result.failure(Exception("Error getting credentials: ${e.message}", e))
+            Timber.w("Error getting Epic credentials (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("Error getting Epic credentials"))
         }
     }
 
@@ -290,10 +289,8 @@ object EpicAuthManager {
         return try {
             clearOwnershipTokenCache(context)
             val credentialsFile = File(getCredentialsFilePath(context))
-            if (credentialsFile.exists()) {
-                credentialsFile.delete()
-                Timber.i("Epic credentials cleared")
-            }
+            if (!credentialVault.delete(credentialsFile)) return Result.failure(Exception("Could not clear Epic credentials"))
+            Timber.i("Epic credentials cleared")
             Result.success(Unit)
         } catch (e: Exception) {
             Timber.e(e, "Failed to clear Epic credentials")
@@ -301,6 +298,7 @@ object EpicAuthManager {
         }
     }
 
+    @Synchronized
     private fun saveCredentials(context: Context, credentials: EpicCredentials) {
         val json = JSONObject().apply {
             put("access_token", credentials.accessToken)
@@ -311,29 +309,27 @@ object EpicAuthManager {
         }
 
         val file = File(getCredentialsFilePath(context))
-        file.writeText(json.toString())
-
-        Timber.d("Credentials saved to ${file.absolutePath}")
+        credentialVault.write(file,json.toString())
+        Timber.d("Epic encrypted credentials saved")
     }
 
+    @Synchronized
     internal fun loadCredentials(context: Context): EpicCredentials? {
         return try {
             val file = File(getCredentialsFilePath(context))
-            if (!file.exists()) {
-                return null
-            }
-
-            val json = JSONObject(file.readText())
-
-            EpicCredentials(
+            val record = credentialVault.read(file) ?: return null
+            val json = JSONObject(record.first)
+            val credentials = EpicCredentials(
                 accessToken = json.getString("access_token"),
                 refreshToken = json.getString("refresh_token"),
                 accountId = json.getString("account_id"),
                 displayName = json.getString("display_name"),
                 expiresAt = json.getLong("expires_at")
             )
+            if (record.second) saveCredentials(context,credentials)
+            credentials
         } catch (e: Exception) {
-            Timber.e(e, "Failed to load credentials")
+            Timber.w("Failed to load Epic credentials (%s)",e.javaClass.simpleName)
             null
         }
     }
