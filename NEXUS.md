@@ -5,7 +5,7 @@ NEXUS is an unofficial personal Android PC gaming experiment based on GameNative
 ## First milestone
 - Local execution only; no PC streaming.
 - Retain the upstream engine, store login, downloads, input and runtime.
-- Legacy build variant (standard upstream sideload variant; not a requirement for older phones).
+- Modern build variant: target SDK 36, ARM64, scoped storage. The legacy SDK 28 test APK triggered a Play Protect warning on the target Samsung; keep device protections enabled. Some legacy-only features may differ and need retesting.
 - Initial launcher branding in English and Spanish.
 
 ## Test build
