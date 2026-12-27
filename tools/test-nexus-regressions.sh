@@ -18,6 +18,7 @@ for attempt in 1 2 3; do
     --tests 'app.gamenative.support.NexusSupportReportTest' \
     --tests 'app.gamenative.runtime.NexusRuntimeInventoryTest' \
     --tests 'app.gamenative.utils.NexusCompatibilityRetentionTest' \
+    --tests 'app.gamenative.workshop.NexusWorkshopSnapshotTest' \
     --tests 'app.gamenative.utils.CloudSaveBackupManagerTest' 2>&1 | tee "$log"; then
     exit 0
   fi

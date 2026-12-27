@@ -3946,4 +3946,6 @@
     <string name="nexus_runtime_count">Discovered profiles: %1$d</string>
     <string name="nexus_runtime_empty">No additional local profiles discovered. Built-in components may still be available.</string>
     <string name="nexus_runtime_refresh">Refresh inventory</string>
+    <string name="nexus_workshop_incomplete">The full subscription list could not be verified. Existing selections are preserved; saving is disabled until a complete refresh.</string>
+    <string name="nexus_workshop_retry">Retry subscription refresh</string>
 </resources>

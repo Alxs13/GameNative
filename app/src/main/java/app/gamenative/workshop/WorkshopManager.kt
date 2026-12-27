@@ -132,7 +132,7 @@ object WorkshopManager {
         }
         val publishedFile = unifiedMessages.createService<PublishedFile>()
 
-        val allItems = mutableListOf<WorkshopItem>()
+        val snapshot = NexusWorkshopSnapshot(appId, MAX_PAGES * PAGE_SIZE)
         var fetchedAtLeastOnePage = false
         var allPagesSucceeded = false
         var page = 1
@@ -146,22 +146,27 @@ object WorkshopManager {
             ) ?: break
 
             fetchedAtLeastOnePage = true
-            allItems.addAll(result.items.map { item ->
+            val state = snapshot.accept(result.items.map { item ->
                 if (item.appId == 0) item.copy(appId = appId) else item
-            })
+            }, result.totalResults)
 
             Timber.tag(TAG).d(
                 "GetUserFiles page=$page: ${result.items.size} items, " +
                 "total=${result.totalResults} [appId=$appId]"
             )
 
-            if (result.items.isEmpty() || allItems.size >= result.totalResults) {
+            if (state == NexusWorkshopSnapshot.State.INCONSISTENT) {
+                Timber.tag(TAG).w("Workshop subscription snapshot inconsistent; preserving existing content")
+                break
+            }
+            if (state == NexusWorkshopSnapshot.State.COMPLETE) {
                 allPagesSucceeded = true
                 break
             }
             page++
         }
 
+        val allItems = snapshot.items
         Timber.tag(TAG).i("Total subscribed Workshop items: ${allItems.size} for appId=$appId (succeeded=$fetchedAtLeastOnePage, complete=$allPagesSucceeded)")
         return WorkshopFetchResult(allItems, succeeded = fetchedAtLeastOnePage, isComplete = allPagesSucceeded)
     }

@@ -116,13 +116,16 @@ fun WorkshopManagerDialog(
     val selectedIds = remember { mutableStateMapOf<Long, Boolean>() }
     var isLoading by remember { mutableStateOf(true) }
     var fetchFailed by remember { mutableStateOf(false) }
+    var fetchComplete by remember { mutableStateOf(false) }
+    var refreshGeneration by remember { mutableStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
     var showFolderPicker by remember { mutableStateOf(false) }
 
-    LaunchedEffect(visible) {
+    LaunchedEffect(visible, gameId, refreshGeneration) {
         scrollState.animateScrollTo(0)
         isLoading = true
         fetchFailed = false
+        fetchComplete = false
         workshopItems.clear()
         selectedIds.clear()
         searchQuery = ""
@@ -134,6 +137,7 @@ fun WorkshopManagerDialog(
                 WorkshopManager.getSubscribedItems(gameId, steamClient, steamId)
             }
             if (result.succeeded) {
+                fetchComplete = result.isComplete
                 workshopItems.addAll(result.items.sortedBy { it.title.lowercase() })
                 // Pre-check items that are currently enabled
                 result.items.forEach { item ->
@@ -259,11 +263,17 @@ fun WorkshopManagerDialog(
                     )
                 }
 
+                if (!isLoading && (!fetchComplete || fetchFailed)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text(stringResource(R.string.nexus_workshop_incomplete), color = MaterialTheme.colorScheme.error)
+                        RingButton(onClick = { refreshGeneration++ }) { Text(stringResource(R.string.nexus_workshop_retry)) }
+                    }
+                }
                 // Search bar
                 if (!isLoading && !fetchFailed && workshopItems.isNotEmpty()) {
                     NoExtractOutlinedTextField(
                         value = searchQuery,
-                        onValueChange = { searchQuery = it },
+                        onValueChange = { searchQuery = it.take(120) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -336,7 +346,7 @@ fun WorkshopManagerDialog(
                                 workshopItems.toList()
                             } else {
                                 workshopItems.filter {
-                                    it.title.contains(searchQuery, ignoreCase = true)
+                                    it.title.contains(searchQuery, ignoreCase = true) || it.publishedFileId.toString().contains(searchQuery)
                                 }
                             }
 
@@ -501,7 +511,7 @@ fun WorkshopManagerDialog(
                 }
 
                 // Save button
-                if (!isLoading && !fetchFailed) {
+                if (!isLoading && !fetchFailed && fetchComplete) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -512,7 +522,10 @@ fun WorkshopManagerDialog(
                         val selectedCount = selectedIds.count { it.value }
                         val totalSelectedSize = workshopItems
                             .filter { selectedIds[it.publishedFileId] == true }
-                            .sumOf { it.fileSizeBytes }
+                            .fold(0L) { total, item ->
+                                val bytes = item.fileSizeBytes.coerceAtLeast(0L)
+                                if (bytes > Long.MAX_VALUE - total) Long.MAX_VALUE else total + bytes
+                            }
                         val sizeText = if (totalSelectedSize > 0) {
                             " (${StorageUtils.formatBinarySize(totalSelectedSize)})"
                         } else {
@@ -528,7 +541,7 @@ fun WorkshopManagerDialog(
                                 val enabledIds = selectedIds
                                     .filter { it.value }
                                     .keys
-                                onSave(enabledIds)
+                                if (fetchComplete && !fetchFailed && !isLoading) onSave(enabledIds)
                             }
                         ) {
                             Text(stringResource(R.string.nexus_mod_save))

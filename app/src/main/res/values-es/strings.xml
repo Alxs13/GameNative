@@ -3818,4 +3818,6 @@
     <string name="nexus_runtime_count">Perfiles detectados: %1$d</string>
     <string name="nexus_runtime_empty">No se detectaron perfiles locales adicionales. Pueden existir componentes incorporados.</string>
     <string name="nexus_runtime_refresh">Actualizar inventario</string>
+    <string name="nexus_workshop_incomplete">No se pudo verificar la lista completa de suscripciones. Se conservan las selecciones existentes; no se puede guardar hasta completar la actualización.</string>
+    <string name="nexus_workshop_retry">Reintentar actualización</string>
 </resources>
