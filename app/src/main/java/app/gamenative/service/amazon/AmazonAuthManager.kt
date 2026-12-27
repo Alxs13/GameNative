@@ -2,6 +2,7 @@ package app.gamenative.service.amazon
 
 import android.content.Context
 import app.gamenative.data.AmazonCredentials
+import app.gamenative.security.NexusAmazonVault
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -27,7 +28,7 @@ object AmazonAuthManager {
     // ── Public query ────────────────────────────────────────────────────────
 
     fun hasStoredCredentials(context: Context): Boolean {
-        return File(getCredentialsFilePath(context)).exists()
+        return NexusAmazonVault.exists(File(getCredentialsFilePath(context)))
     }
 
     // ── Auth flow (step 1): prepare PKCE & return the sign-in URL ───────────
@@ -45,10 +46,7 @@ object AmazonAuthManager {
 
         val authUrl = AmazonConstants.buildAuthUrl(clientId, challenge)
         
-        Timber.d("[Amazon] Auth flow started (serial=${serial.take(8)}…)")
-        Timber.d("[Amazon] Client ID: device:$clientId")
         Timber.d("[Amazon] Auth URL scope: device_auth_access")
-        Timber.d("[Amazon] Full auth URL: $authUrl")
 
         return authUrl
     }
@@ -80,7 +78,7 @@ object AmazonAuthManager {
 
             if (result.isFailure) {
                 val error = result.exceptionOrNull()
-                Timber.e(error, "[Amazon] Device registration failed: ${error?.message}")
+                Timber.w("[Amazon] Device registration failed")
                 return Result.failure(error ?: Exception("Device registration failed"))
             }
 
@@ -103,8 +101,8 @@ object AmazonAuthManager {
             Timber.i("[Amazon] Authentication successful")
             Result.success(credentials)
         } catch (e: Exception) {
-            Timber.e(e, "[Amazon] Authentication exception: ${e.message}")
-            Result.failure(Exception("Authentication exception: ${e.message}", e))
+            Timber.w("[Amazon] Authentication exception (%s)", e.javaClass.simpleName)
+            Result.failure(Exception("Amazon authentication failed"))
         }
     }
 
@@ -129,7 +127,7 @@ object AmazonAuthManager {
                 if (refreshResult.isFailure) {
                     Timber.e("[Amazon] Token refresh failed")
                     return Result.failure(
-                        Exception("Failed to refresh token: ${refreshResult.exceptionOrNull()?.message}")
+                        Exception("Failed to refresh Amazon token")
                     )
                 }
 
@@ -146,8 +144,8 @@ object AmazonAuthManager {
 
             Result.success(credentials)
         } catch (e: Exception) {
-            Timber.e(e, "[Amazon] Error getting credentials: ${e.message}")
-            Result.failure(Exception("Error getting credentials: ${e.message}", e))
+            Timber.w("[Amazon] Error getting credentials (%s)", e.javaClass.simpleName)
+            Result.failure(Exception("Error getting Amazon credentials"))
         }
     }
 
@@ -181,10 +179,11 @@ object AmazonAuthManager {
         }
     }
 
+    @Synchronized
     fun clearStoredCredentials(context: Context): Boolean {
         return try {
             val file = File(getCredentialsFilePath(context))
-            if (file.exists()) file.delete() else true
+            NexusAmazonVault.delete(file)
         } catch (e: Exception) {
             Timber.e(e, "[Amazon] Failed to clear credentials")
             false
@@ -199,6 +198,7 @@ object AmazonAuthManager {
         pendingClientId = null
     }
 
+    @Synchronized
     private fun saveCredentials(context: Context, credentials: AmazonCredentials) {
         val json = JSONObject().apply {
             put("access_token", credentials.accessToken)
@@ -209,25 +209,27 @@ object AmazonAuthManager {
         }
 
         val file = File(getCredentialsFilePath(context))
-        file.writeText(json.toString())
-        Timber.d("[Amazon] Credentials saved to ${file.absolutePath}")
+        NexusAmazonVault.write(file,json.toString())
+        Timber.d("[Amazon] Encrypted credentials saved")
     }
 
+    @Synchronized
     private fun loadCredentials(context: Context): AmazonCredentials? {
         return try {
             val file = File(getCredentialsFilePath(context))
-            if (!file.exists()) return null
-
-            val json = JSONObject(file.readText())
-            AmazonCredentials(
+            val record = NexusAmazonVault.read(file) ?: return null
+            val json = JSONObject(record.first)
+            val credentials = AmazonCredentials(
                 accessToken = json.getString("access_token"),
                 refreshToken = json.getString("refresh_token"),
                 deviceSerial = json.getString("device_serial"),
                 clientId = json.getString("client_id"),
                 expiresAt = json.getLong("expires_at"),
             )
+            if (record.second) saveCredentials(context,credentials)
+            credentials
         } catch (e: Exception) {
-            Timber.e(e, "[Amazon] Failed to load credentials")
+            Timber.w("[Amazon] Failed to load credentials (%s)", e.javaClass.simpleName)
             null
         }
     }

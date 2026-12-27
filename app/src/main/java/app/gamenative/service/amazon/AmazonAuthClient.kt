@@ -68,8 +68,8 @@ object AmazonAuthClient {
             val responseBody = response.body?.string() ?: ""
 
             if (!response.isSuccessful) {
-                Timber.e("[Amazon] Device registration failed: ${response.code} - $responseBody")
-                return@withContext Result.failure(Exception("HTTP ${response.code}: $responseBody"))
+                Timber.e("[Amazon] Device registration failed: ${response.code}")
+                return@withContext Result.failure(Exception("HTTP ${response.code}"))
             }
 
             val json = JSONObject(responseBody)
@@ -91,8 +91,8 @@ object AmazonAuthClient {
             Timber.i("[Amazon] Device registration successful")
             Result.success(authResponse)
         } catch (e: Exception) {
-            Timber.e(e, "[Amazon] Device registration exception")
-            Result.failure(e)
+            Timber.w("[Amazon] Device registration exception (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("Amazon authentication request failed"))
         }
     }
 
@@ -123,8 +123,8 @@ object AmazonAuthClient {
             val responseBody = response.body?.string() ?: ""
 
             if (!response.isSuccessful) {
-                Timber.e("[Amazon] Token refresh failed: ${response.code} - $responseBody")
-                return@withContext Result.failure(Exception("HTTP ${response.code}: $responseBody"))
+                Timber.e("[Amazon] Token refresh failed: ${response.code}")
+                return@withContext Result.failure(Exception("HTTP ${response.code}"))
             }
 
             val json = JSONObject(responseBody)
@@ -139,8 +139,8 @@ object AmazonAuthClient {
             Timber.i("[Amazon] Token refresh successful")
             Result.success(authResponse)
         } catch (e: Exception) {
-            Timber.e(e, "[Amazon] Token refresh exception")
-            Result.failure(e)
+            Timber.w("[Amazon] Token refresh exception (%s)",e.javaClass.simpleName)
+            Result.failure(Exception("Amazon authentication request failed"))
         }
     }
 
@@ -168,7 +168,7 @@ object AmazonAuthClient {
                 val responseBody = response.body?.string() ?: ""
 
                 if (!response.isSuccessful) {
-                    Timber.w("[Amazon] Deregister returned ${response.code}: $responseBody")
+                    Timber.w("[Amazon] Deregister returned ${response.code}")
                     // Non-fatal: credentials will still be cleared locally
                 } else {
                     Timber.i("[Amazon] Device deregistered successfully")
@@ -177,7 +177,7 @@ object AmazonAuthClient {
 
             Result.success(Unit)
         } catch (e: Exception) {
-            Timber.w(e, "[Amazon] Device deregister exception (non-fatal)")
+            Timber.w("[Amazon] Device deregister exception (%s)",e.javaClass.simpleName)
             // Still succeed locally – we'll clear creds regardless
             Result.success(Unit)
         }
