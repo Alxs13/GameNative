@@ -3854,4 +3854,7 @@
     <string name="nexus_thermal_desc">Warn on severe Android thermal status and limit to 30 FPS when supported. You can change the cap manually.</string>
     <string name="nexus_thermal_reduced">High thermal load. Frame limit reduced to 30 FPS; allow the device to cool.</string>
     <string name="nexus_thermal_warning">High thermal load. Lower graphics or FPS, or stop playing and allow the device to cool.</string>
+    <string name="nexus_workshop_cached">Local download ready</string>
+    <string name="nexus_workshop_pending">Download or verification pending</string>
+    <string name="nexus_workshop_local_only">Offline cache · only downloaded mods are shown. Other selections are preserved.</string>
 </resources>

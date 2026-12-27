@@ -2656,6 +2656,8 @@ object WorkshopManager {
         val appId = workshopContentDir.name.toIntOrNull() ?: -1
         val isSlayTheSpire = appId == SlayTheSpireModTheSpireCompatibility.APP_ID
         val isYomiHustle = appId == YOMI_HUSTLE_APP_ID
+        if (appId == IsaacAfterbirthWorkshop.APP_ID && workshopModPath.isBlank() && items.isNotEmpty() &&
+            syncIsaacLocal(gameRootDir, winePrefix, workshopContentDir, items.map { it.publishedFileId }.toSet())) return
 
         if (isSlayTheSpire) {
             SlayTheSpireModTheSpireCompatibility.cleanupManagedWorkshopFiles(gameRootDir)
@@ -4052,6 +4054,23 @@ object WorkshopManager {
     fun parseEnabledIds(idsString: String?): Set<Long> =
         (idsString ?: "").split(",").mapNotNull { it.trim().toLongOrNull() }.toSet()
 
+    fun isLocalWorkshopReady(appId: Int, workshopContentDir: File, itemId: Long): Boolean {
+        val itemDir = File(workshopContentDir, itemId.toString())
+        if (!itemDir.isDirectory || Files.isSymbolicLink(itemDir.toPath())) return false
+        if (!completeMarkerOf(itemDir).isFile && !File(itemDir, LEGACY_COMPLETE_MARKER).isFile) return false
+        return if (appId == IsaacAfterbirthWorkshop.APP_ID) IsaacAfterbirthWorkshop.payloadRoot(itemDir) != null
+        else workshopPayloadSize(itemDir) > 0L
+    }
+
+    private fun syncIsaacLocal(gameRoot: File, winePrefix: String, workshopContentDir: File, enabledIds: Set<Long>): Boolean {
+        if (winePrefix.isBlank()) return false
+        val target = IsaacAfterbirthWorkshop.target(documentsMyGames(winePrefix), File(winePrefix), gameRoot) ?: return false
+        val ready = enabledIds.filterTo(mutableSetOf()) { isLocalWorkshopReady(IsaacAfterbirthWorkshop.APP_ID, workshopContentDir, it) }
+        val result = IsaacAfterbirthWorkshop.sync(target, workshopContentDir, enabledIds, ready)
+        Timber.tag(TAG).i("Isaac AB+ local mods: linked=${result.linked}, missing=${result.missing}, errors=${result.errors}")
+        return true
+    }
+
     internal fun localWorkshopItemsForEnabledIds(
         appId: Int,
         enabledIds: Set<Long>,
@@ -4087,6 +4106,11 @@ object WorkshopManager {
     ): Boolean {
         val isSlayTheSpire = appId == SlayTheSpireModTheSpireCompatibility.APP_ID
         val isOni = appId == ONI_APP_ID
+        if (appId == IsaacAfterbirthWorkshop.APP_ID) {
+            val prefix = getContainerWinePrefix(context, appId)
+            val custom = runCatching { ContainerUtils.getContainer(context, "STEAM_$appId").getExtra("workshopModPath", "") }.getOrDefault("")
+            if (custom.isBlank() && syncIsaacLocal(File(SteamService.getAppDirPath(appId)), prefix, getWorkshopContentDir(prefix, appId), enabledIds)) return true
+        }
         if (enabledIds.isEmpty()) {
             if (isSlayTheSpire) {
                 cleanupDisabledWorkshopArtifactsForApp(context, appId)
@@ -4417,7 +4441,11 @@ object WorkshopManager {
                 val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
 
                 // Clean up mods that were deselected
-                if (fetchResult.isComplete) {
+                if (appId == IsaacAfterbirthWorkshop.APP_ID && (!fetchResult.succeeded || !fetchResult.isComplete)) {
+                    configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
+                    return@launch
+                }
+                if (fetchResult.isComplete && appId != IsaacAfterbirthWorkshop.APP_ID) {
                     cleanupUnsubscribedItems(items, workshopContentDir)
                 }
 
@@ -4537,7 +4565,7 @@ object WorkshopManager {
         val steamClient = SteamService.instance?.steamClient
         val steamId = SteamService.userSteamId
         if (steamClient == null || steamId == null) {
-            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID) {
+            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID || appId == IsaacAfterbirthWorkshop.APP_ID) {
                 configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
             }
             return null
@@ -4547,7 +4575,7 @@ object WorkshopManager {
 
         if (!fetchResult.succeeded || !fetchResult.isComplete) {
             Timber.tag(TAG).w("Workshop fetch incomplete/failed for appId=$appId; skipping update check")
-            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID) {
+            if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID || appId == IsaacAfterbirthWorkshop.APP_ID) {
                 configureLocalWorkshopContentForEnabledIds(context, appId, enabledIds)
             }
             return null
@@ -4557,6 +4585,10 @@ object WorkshopManager {
 
         val winePrefix = getContainerWinePrefix(context, appId)
 
+        if (items.isEmpty() && appId == IsaacAfterbirthWorkshop.APP_ID) {
+            configureLocalWorkshopContentForEnabledIds(context, appId, emptySet())
+            return null
+        }
         if (items.isEmpty()) {
             val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
             if (appId == SlayTheSpireModTheSpireCompatibility.APP_ID) {
@@ -4569,9 +4601,12 @@ object WorkshopManager {
 
         val workshopContentDir = getWorkshopContentDir(winePrefix, appId)
 
-        cleanupUnsubscribedItems(items, workshopContentDir)
+        if (appId != IsaacAfterbirthWorkshop.APP_ID) cleanupUnsubscribedItems(items, workshopContentDir)
 
         val itemsToSync = getItemsNeedingSync(items, workshopContentDir)
+        if (appId == IsaacAfterbirthWorkshop.APP_ID && itemsToSync.isNotEmpty()) {
+            return WorkshopUpdateCheck(itemsToSync, items, workshopContentDir, winePrefix, itemsToSync.sumOf { it.fileSizeBytes })
+        }
         if (itemsToSync.isEmpty()) {
             // No updates, but still run post-processing and configure symlinks
             runPostProcessing(null, items, workshopContentDir)

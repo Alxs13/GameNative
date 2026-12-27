@@ -3726,4 +3726,7 @@
     <string name="nexus_thermal_desc">Avisa ante calor severo detectado por Android y limita a 30 FPS si es compatible. Puedes ajustar el límite manualmente.</string>
     <string name="nexus_thermal_reduced">Carga térmica elevada. Límite reducido a 30 FPS; deja enfriar el dispositivo.</string>
     <string name="nexus_thermal_warning">Carga térmica elevada. Reduce gráficos o FPS, o deja de jugar y permite que el dispositivo se enfríe.</string>
+    <string name="nexus_workshop_cached">Descarga local lista</string>
+    <string name="nexus_workshop_pending">Descarga o verificación pendiente</string>
+    <string name="nexus_workshop_local_only">Caché local · solo se muestran mods descargados. Las demás selecciones se conservan.</string>
 </resources>

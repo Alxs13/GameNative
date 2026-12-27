@@ -116,6 +116,8 @@ fun WorkshopManagerDialog(
     val selectedIds = remember { mutableStateMapOf<Long, Boolean>() }
     var isLoading by remember { mutableStateOf(true) }
     var fetchFailed by remember { mutableStateOf(false) }
+    var localOnly by remember { mutableStateOf(false) }
+    var readyIds by remember { mutableStateOf(emptySet<Long>()) }
     var searchQuery by remember { mutableStateOf("") }
     var showFolderPicker by remember { mutableStateOf(false) }
 
@@ -123,6 +125,8 @@ fun WorkshopManagerDialog(
         scrollState.animateScrollTo(0)
         isLoading = true
         fetchFailed = false
+        localOnly = false
+        readyIds = emptySet()
         workshopItems.clear()
         selectedIds.clear()
         searchQuery = ""
@@ -133,7 +137,7 @@ fun WorkshopManagerDialog(
             val result = withContext(Dispatchers.IO) {
                 WorkshopManager.getSubscribedItems(gameId, steamClient, steamId)
             }
-            if (result.succeeded) {
+            if (result.succeeded && (gameId != 250900 || result.isComplete)) {
                 workshopItems.addAll(result.items.sortedBy { it.title.lowercase() })
                 // Pre-check items that are currently enabled
                 result.items.forEach { item ->
@@ -145,6 +149,23 @@ fun WorkshopManagerDialog(
             }
         } else {
             fetchFailed = true
+        }
+        if (winePrefix.isNotBlank()) {
+            val cache = WorkshopManager.getWorkshopContentDir(winePrefix, gameId)
+            val ids = withContext(Dispatchers.IO) {
+                cache.listFiles().orEmpty().mapNotNull { it.name.toLongOrNull() }
+                    .filterTo(mutableSetOf()) { WorkshopManager.isLocalWorkshopReady(gameId, cache, it) }
+            }
+            readyIds = ids
+            if (gameId == 250900 && fetchFailed && ids.isNotEmpty()) {
+                val cached = withContext(Dispatchers.IO) { WorkshopManager.localWorkshopItemsForEnabledIds(gameId, ids, cache) }
+                workshopItems.addAll(cached)
+                // Preserve unavailable selections while disconnected.
+                currentEnabledIds.forEach { selectedIds[it] = true }
+                cached.forEach { selectedIds[it.publishedFileId] = it.publishedFileId in currentEnabledIds }
+                localOnly = true
+                fetchFailed = false
+            }
         }
         isLoading = false
     }
@@ -259,6 +280,9 @@ fun WorkshopManagerDialog(
                     )
                 }
 
+                if (localOnly) {
+                    Text(stringResource(R.string.nexus_workshop_local_only), modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                }
                 // Search bar
                 if (!isLoading && !fetchFailed && workshopItems.isNotEmpty()) {
                     NoExtractOutlinedTextField(
@@ -452,7 +476,12 @@ fun WorkshopManagerDialog(
                                     },
                                     headlineContent = {
                                         Column {
-                                            Text(text = item.title)
+                                            Text(text = item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                text = stringResource(if (item.publishedFileId in readyIds) R.string.nexus_workshop_cached else R.string.nexus_workshop_pending),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (item.publishedFileId in readyIds) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
                                             if (item.fileSizeBytes > 0) {
                                                 Text(
                                                     text = StorageUtils.formatBinarySize(item.fileSizeBytes),

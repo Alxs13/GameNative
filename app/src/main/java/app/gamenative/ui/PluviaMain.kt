@@ -3454,7 +3454,7 @@ fun preLaunchApp(
                     Timber.tag("Workshop").w(
                         "Steam not connected/logged in or offline, skipping workshop sync for appId=$gameId"
                     )
-                    if (gameId == SlayTheSpireModTheSpireCompatibility.APP_ID) {
+                    if (gameId == SlayTheSpireModTheSpireCompatibility.APP_ID || gameId == app.gamenative.workshop.IsaacAfterbirthWorkshop.APP_ID) {
                         setLoadingMessage(context.getString(R.string.workshop_processing))
                         setLoadingProgress(-1f)
                         WorkshopManager.configureLocalWorkshopContentForEnabledIds(

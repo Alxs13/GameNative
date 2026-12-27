@@ -1,0 +1,12 @@
+# Bee Games — identity, privacy and isolated game services
+Status: design and launch acceptance criteria, not a deployed identity service or audited privacy policy.
+
+## Account boundaries
+- Bee Games email/password account: subscription, device authorization and support. Use a dedicated identity provider, email verification, password reset, rate limiting and MFA. Passwords never stored or logged in Android or in application database; use provider password hashing and secure sessions. Owner account is manually assigned by verified immutable identity ID; no email string or RUT bypass. Require recent MFA for admin; no shared admin account.
+- Steam/Epic: independently managed store authentication and game ownership. NEXUS is a local compatibility frontend/runtime, not the game seller or a replacement game license. Existing upstream sign-in paths may handle sensitive store tokens locally; do not claim official OAuth or zero credential access until audited. Prefer official supported sign-in flows and minimize token scope and retention. Never forward store passwords or tokens to Bee Games billing/admin, crash reports or analytics.
+- Each game: isolated per-game settings/containers where supported by the existing runtime. Not a claim that native mods or Wine processes are fully sandboxed. Review shared files, network permissions, native components and account-switch cleanup.
+- Billing: hosted provider checkout; no card numbers, CVV or bank credentials in NEXUS. Minimal provider customer/subscription IDs and status on backend.
+- Privacy controls: clear notice, optional diagnostic uploads with preview/redaction and opt-in, export/delete Bee Games data, revoke sessions and sign out of each store independently. Disable collection of unrelated personal data. Keep saves available even if paid access ends.
+
+## Workshop acceptance
+Separate subscribed / downloaded / exposed to game / loaded in game. Download-ready is not proof a mod has loaded. Isaac AB+ can use its own Documents/My Games/Binding of Isaac Afterbirth+ Mods folder; do not mix DLC versions. Preserve manually installed mods and local saves; disable without deleting cached downloads for supported AB+ auto route. Native mods can execute code: warn before installing, use legitimate sources, verify payloads, and avoid claiming malware-free. Test with a real mod, offline launch, update, deselect, reselect, incomplete downloads, and separate Repentance versions. Existing direct folder and metadata paths for other games require regression tests.
