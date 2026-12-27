@@ -90,6 +90,7 @@ class CloudSaveBackupManagerTest {
         assertEquals(provider, sidecar.getString("provider"))
         assertEquals(gameId, sidecar.getString("gameId"))
         assertEquals("PRE_SYNC", sidecar.getString("kind"))
+        assertTrue(sidecar.getString("archiveSha256").matches(Regex("[a-f0-9]{64}")))
         val roots = sidecar.getJSONArray("roots")
         assertEquals(1, roots.length())
         assertEquals("saves", roots.getJSONObject(0).getString("id"))
@@ -197,6 +198,31 @@ class CloudSaveBackupManagerTest {
 
         assertFalse(runBlocking { CloudSaveBackupManager.restore(context, target) })
         assertTrue(list().isEmpty())
+    }
+
+    @Test
+    fun damagedArchiveDoesNotChangeCurrentSaves() {
+        val live = write(File(saves, "a.sav"), "old")
+        assertTrue(backup())
+        val target = list().single()
+        write(live, "current", mtime = 1_700_000_400_000L)
+        java.util.zip.ZipOutputStream(target.file.outputStream()).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry("files/saves/a.sav"))
+            zip.write("bad".toByteArray())
+            zip.closeEntry()
+        }
+        assertFalse(runBlocking { CloudSaveBackupManager.restore(context, target) })
+        assertEquals("current", live.readText())
+        assertTrue(list().none { it.kind == Kind.PRE_RESTORE })
+    }
+
+    @Test
+    fun corruptedPreviousBackupDoesNotPreventNewSnapshot() {
+        write(File(saves, "a.sav"), "same")
+        assertTrue(backup())
+        list().single().file.writeText("corrupt")
+        assertTrue(backup())
+        assertEquals("same", read(list().first(), "files/saves/a.sav"))
     }
 
     @Test

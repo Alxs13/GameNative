@@ -19,6 +19,7 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -95,6 +96,7 @@ object CloudSaveBackupManager {
         val sizeBytes: Long,
         val fileCount: Int,
         val roots: List<SidecarRoot>,
+        val archiveSha256: String? = null,
     )
 
     private class Collected(val rootId: String, val relPath: String, val path: Path, val size: Long, val mtime: Long)
@@ -109,6 +111,7 @@ object CloudSaveBackupManager {
     private const val JSON_EXT = ".json"
     private const val PART_EXT = ".part"
     private const val MAX_TOTAL_BYTES = 512L * 1024 * 1024
+    private const val MAX_BACKUP_ENTRIES = 50_000
     private const val DEFAULT_KEEP = 3
 
     private val lock = Mutex()
@@ -185,20 +188,21 @@ object CloudSaveBackupManager {
             val files = resolved.flatMap { it.files }
             if (files.isEmpty()) return Outcome.SKIPPED
             val total = files.sumOf { it.size }
-            if (total > MAX_TOTAL_BYTES) {
+            if (total > MAX_TOTAL_BYTES || files.size > MAX_BACKUP_ENTRIES) {
                 Timber.tag(TAG).w("Save backup skipped for $provider/$gameId: $total bytes exceeds the limit")
                 return Outcome.SKIPPED_UNSAFE
             }
             val dir = gameDir(context, provider, gameId)
             if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Cannot create $dir")
-            if (kind == Kind.PRE_SYNC) prune(dir, provider, gameId, kind, keepFile)
             if (context.filesDir.usableSpace < total * 2) {
                 Timber.tag(TAG).w("Save backup skipped for $provider/$gameId: not enough free space for $total bytes")
                 return Outcome.SKIPPED_UNSAFE
             }
             val fingerprint = fingerprint(resolved, files)
             val existing = readBackups(dir, provider, gameId)
-            if (existing.firstOrNull { it.first.kind == kind }?.second?.fingerprint == fingerprint) {
+            if (existing.firstOrNull { it.first.kind == kind }?.let { (backup, meta) ->
+                    meta.fingerprint == fingerprint && runCatching { verifyArchive(backup.file, meta); true }.getOrDefault(false)
+                } == true) {
                 Timber.tag(TAG).i("Save backup skipped for $provider/$gameId: unchanged since the last ${kind.name} backup")
                 return Outcome.SKIPPED
             }
@@ -231,7 +235,9 @@ object CloudSaveBackupManager {
                     sizeBytes = total,
                     fileCount = files.size,
                     roots = resolved.map { SidecarRoot(it.id, it.path.toString(), it.wholeDir) },
+                    archiveSha256 = sha256(zipPart),
                 )
+                verifyArchive(zipPart, meta)
                 sidecarPart.writeText(json.encodeToString(Sidecar.serializer(), meta))
                 if (!zipPart.renameTo(zip)) throw IOException("Cannot finalize ${zip.name}")
                 if (!sidecarPart.renameTo(sidecar)) {
@@ -271,8 +277,16 @@ object CloudSaveBackupManager {
             Timber.tag(TAG).w("Save restore refused: ${backup.file.name} or its sidecar is missing")
             return false
         }
+        val expectedDir = gameDir(context, backup.provider, backup.gameId).canonicalFile
+        if (backup.file.canonicalFile.parentFile != expectedDir ||
+            Files.isSymbolicLink(backup.file.toPath()) || Files.isSymbolicLink(sidecarFile.toPath())) return false
         val meta = json.decodeFromString(Sidecar.serializer(), sidecarFile.readText())
+        if (meta.version != SIDECAR_VERSION || meta.provider != backup.provider ||
+            meta.gameId != backup.gameId || meta.kind != backup.kind.name || meta.createdAt != backup.createdAt ||
+            meta.sizeBytes != backup.sizeBytes || meta.fileCount != backup.fileCount) return false
+        verifyArchive(backup.file, meta)
         val plan = planRestore(backup.file, meta)
+        if (plan.entries.size != meta.fileCount) throw IOException("Backup has ambiguous destinations")
 
         val preRestoreRoots = meta.roots.map { root ->
             val dir = File(root.absolutePath)
@@ -312,6 +326,7 @@ object CloudSaveBackupManager {
                 return
             }
             val meta = json.decodeFromString(Sidecar.serializer(), sidecarOf(undo.file).readText())
+            verifyArchive(undo.file, meta)
             applyRestore(undo.file, planRestore(undo.file, meta))
             Timber.tag(TAG).i("Rolled back $provider/$gameId to ${undo.file.name}")
         } catch (e: CancellationException) {
@@ -319,6 +334,52 @@ object CloudSaveBackupManager {
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Roll back failed for $provider/$gameId")
         }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+    }
+
+    /** Check every entry before any live save is changed. Legacy archives still get full CRC/size checks. */
+    private fun verifyArchive(file: File, meta: Sidecar) {
+        if (meta.fileCount !in 1..MAX_BACKUP_ENTRIES || meta.sizeBytes !in 0..MAX_TOTAL_BYTES ||
+            file.length() > MAX_TOTAL_BYTES + 64L * 1024 * 1024) throw IOException("Invalid backup limits")
+        if (meta.archiveSha256 != null && sha256(file) != meta.archiveSha256) throw IOException("Backup SHA-256 mismatch")
+        val names = HashSet<String>()
+        var bytes = 0L
+        ZipFile(file).use { zip ->
+            if (zip.size() != meta.fileCount) throw IOException("Backup entry count mismatch")
+            val buffer = ByteArray(64 * 1024)
+            val entries = zip.entries()
+            while (entries.hasMoreElements()) {
+                val entry = entries.nextElement()
+                if (entry.isDirectory || !entry.name.startsWith(FILES_PREFIX) || !names.add(entry.name) ||
+                    entry.size < 0 || entry.size > MAX_TOTAL_BYTES - bytes || entry.crc < 0) throw IOException("Invalid backup entry")
+                val crc = CRC32()
+                var actual = 0L
+                zip.getInputStream(entry).use { input ->
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        actual += count
+                        if (actual > entry.size || actual > MAX_TOTAL_BYTES - bytes) throw IOException("Backup exceeds declared size")
+                        crc.update(buffer, 0, count)
+                    }
+                }
+                if (actual != entry.size || crc.value != entry.crc) throw IOException("Backup integrity mismatch")
+                bytes += actual
+            }
+        }
+        if (bytes != meta.sizeBytes) throw IOException("Backup size mismatch")
     }
 
     private fun planRestore(zipFile: File, meta: Sidecar): RestorePlan {
@@ -341,7 +402,7 @@ object CloudSaveBackupManager {
                 if (!destination.startsWith(root) || destination == root) throw IOException("Backup entry escapes its root: ${entry.name}")
                 checkNoSymlinks(root, destination)
                 if (Files.isDirectory(destination, LinkOption.NOFOLLOW_LINKS)) throw IOException("Backup entry target is a directory: $destination")
-                planned[destination] = entry.name
+                if (planned.put(destination, entry.name) != null) throw IOException("Duplicate restore destination")
             }
         }
         return RestorePlan(roots, wholeDir, planned)
