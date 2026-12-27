@@ -53,6 +53,8 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Home
+import app.gamenative.ui.screen.NexusHubPreferences
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -751,6 +753,15 @@ fun SystemMenu(
                                 up = if (showMembershipRow) membershipFocusRequester else profileFocusRequester
                             },
                             focusRequester = firstItemFocusRequester,
+                        )
+
+                        SystemMenuItem(
+                            text = stringResource(R.string.nexus_hub_title),
+                            icon = Icons.Default.Home,
+                            onClick = {
+                                onNavigateRoute(NexusHubPreferences.ROUTE)
+                                onDismiss()
+                            },
                         )
 
                         SystemMenuItem(

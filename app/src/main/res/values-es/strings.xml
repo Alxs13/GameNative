@@ -3732,4 +3732,20 @@
     <string name="nexus_workshop_path_error">Selecciona una carpeta dentro de la instalación, Documentos o AppData de este juego.</string>
     <string name="nexus_workshop_create_folder">Crear carpeta mods aquí</string>
     <string name="nexus_workshop_folder_hint">Usa una ruta documentada para este juego. Crear una carpeta no garantiza que el juego cargue mods.</string>
+    <string name="nexus_hub_title">Hub de bienvenida</string>
+    <string name="nexus_hub_tagline">Tus juegos. Más allá de los límites.</string>
+    <string name="nexus_hub_welcome">Bienvenido a NEXUS</string>
+    <string name="nexus_hub_intro">Tus juegos, descargas y configuraciones en un solo lugar.</string>
+    <string name="nexus_hub_library">Abrir mi biblioteca</string>
+    <string name="nexus_hub_device">Dispositivo y sesión</string>
+    <string name="nexus_hub_storage">Almacenamiento interno libre: %1$s</string>
+    <string name="nexus_hub_unknown">No disponible</string>
+    <string name="nexus_hub_offline">Modo sin conexión</string>
+    <string name="nexus_hub_build">Versión de la aplicación: %1$s</string>
+    <string name="nexus_hub_privacy_title">Tus cuentas son independientes</string>
+    <string name="nexus_hub_privacy_desc">Usa tus propias cuentas de las tiendas. NEXUS no vende juegos; se aplican las licencias y condiciones de cada plataforma.</string>
+    <string name="nexus_hub_dev_notice">Edición de desarrollo · servicios comerciales no activos</string>
+    <string name="nexus_hub_startup">Mostrar hub al iniciar</string>
+    <string name="nexus_hub_startup_desc">Abre el hub al comenzar una nueva sesión de inicio. Puedes volver a abrirlo desde el menú del sistema.</string>
+    <string name="nexus_hub_continue">Continuar a la pantalla anterior</string>
 </resources>

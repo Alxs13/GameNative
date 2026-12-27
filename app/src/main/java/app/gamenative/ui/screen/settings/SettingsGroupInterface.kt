@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.PrefManager
+import app.gamenative.ui.screen.NexusHubPreferences
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.dialog.SingleChoiceDialog
 import app.gamenative.ui.theme.settingsTileColorsAlt
@@ -257,6 +258,14 @@ fun SettingsGroupInterface(
     }
 
     SettingsGroup(modifier = Modifier.background(Color.Transparent)) {
+        var showWelcomeHub by remember { mutableStateOf(NexusHubPreferences.enabled(context)) }
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            state = showWelcomeHub,
+            title = { Text(stringResource(R.string.nexus_hub_startup)) },
+            subtitle = { Text(stringResource(R.string.nexus_hub_startup_desc)) },
+            onCheckedChange = { showWelcomeHub = it; NexusHubPreferences.setEnabled(context, it) },
+        )
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_achievement_show_notification)) },

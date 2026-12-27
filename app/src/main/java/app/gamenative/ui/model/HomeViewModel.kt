@@ -12,6 +12,13 @@ class HomeViewModel : ViewModel() {
     private val _homeState = MutableStateFlow(HomeState())
     val homeState: StateFlow<HomeState> = _homeState.asStateFlow()
 
+    private val _hubVisibility = MutableStateFlow<Boolean?>(null)
+    val hubVisibility: StateFlow<Boolean?> = _hubVisibility.asStateFlow()
+
+    fun setHubVisible(visible: Boolean) {
+        _hubVisibility.value = visible
+    }
+
     fun onDestination(destination: HomeDestination) {
         _homeState.update { currentState ->
             currentState.copy(currentDestination = destination)

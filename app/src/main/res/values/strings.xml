@@ -3860,4 +3860,20 @@
     <string name="nexus_workshop_path_error">Choose a folder inside this game's installation, Documents or AppData.</string>
     <string name="nexus_workshop_create_folder">Create mods folder here</string>
     <string name="nexus_workshop_folder_hint">Only use a folder documented for this game. Creating it does not guarantee the game loads mods.</string>
+    <string name="nexus_hub_title">Welcome hub</string>
+    <string name="nexus_hub_tagline">Your games. Beyond limits.</string>
+    <string name="nexus_hub_welcome">Welcome to NEXUS</string>
+    <string name="nexus_hub_intro">Your games, downloads and configurations in one place.</string>
+    <string name="nexus_hub_library">Open my library</string>
+    <string name="nexus_hub_device">Device and session</string>
+    <string name="nexus_hub_storage">Free internal storage: %1$s</string>
+    <string name="nexus_hub_unknown">Unavailable</string>
+    <string name="nexus_hub_offline">Offline mode</string>
+    <string name="nexus_hub_build">App version: %1$s</string>
+    <string name="nexus_hub_privacy_title">Your accounts remain separate</string>
+    <string name="nexus_hub_privacy_desc">Use your own game-store accounts. NEXUS does not sell games; existing store terms and game licenses apply.</string>
+    <string name="nexus_hub_dev_notice">Development edition · commercial services not active</string>
+    <string name="nexus_hub_startup">Show welcome hub at startup</string>
+    <string name="nexus_hub_startup_desc">Open the welcome hub when a new home session starts. You can reopen it from the system menu.</string>
+    <string name="nexus_hub_continue">Continue to previous destination</string>
 </resources>

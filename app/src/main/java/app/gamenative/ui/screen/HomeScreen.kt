@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,10 +41,15 @@ fun HomeScreen(
     isSteamConnected: Boolean = false,
 ) {
     val homeState by viewModel.homeState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val hubOverride by viewModel.hubVisibility.collectAsStateWithLifecycle()
+    val showHub = hubOverride ?: NexusHubPreferences.enabled(context)
 
     // Pressing back while logged in, confirm we want to close the app.
     BackHandler {
-        if (homeState.currentDestination != HomeDestination.Library) {
+        if (showHub) {
+            viewModel.setHubVisible(false)
+        } else if (homeState.currentDestination != HomeDestination.Library) {
             viewModel.onDestination(HomeDestination.Library)
         } else {
             onClickExit()
@@ -51,13 +57,24 @@ fun HomeScreen(
     }
 
     val content: @Composable () -> Unit = {
-        when (homeState.currentDestination) {
+        if (showHub) {
+            NexusWelcomeHub(
+                isOffline = isOffline,
+                isSteamConnected = isSteamConnected,
+                onContinue = { viewModel.setHubVisible(false) },
+                onLibrary = { viewModel.onDestination(HomeDestination.Library); viewModel.setHubVisible(false) },
+                onDownloads = { viewModel.onDestination(HomeDestination.Downloads); viewModel.setHubVisible(false) },
+                onSettings = { viewModel.setHubVisible(false); onNavigateRoute(PluviaScreen.Settings.route) },
+            )
+        } else when (homeState.currentDestination) {
             HomeDestination.Library -> HomeLibraryScreen(
                 onClickPlay = onClickPlay,
                 onTestGraphics = onTestGraphics,
                 onPlayWithDiagnostics = onPlayWithDiagnostics,
                 onAiDebugRun = onAiDebugRun,
-                onNavigateRoute = onNavigateRoute,
+                onNavigateRoute = { route ->
+                    if (route == NexusHubPreferences.ROUTE) viewModel.setHubVisible(true) else onNavigateRoute(route)
+                },
                 onLogout = onLogout,
                 onGoOnline = onGoOnline,
                 onDownloadsClick = { viewModel.onDestination(HomeDestination.Downloads) },
