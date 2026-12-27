@@ -78,6 +78,8 @@ import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.BestConfigService
 import app.gamenative.utils.CloudSaveBackupManager
 import app.gamenative.utils.ContainerUtils
+import app.gamenative.utils.SteamUtils
+import app.gamenative.launch.NexusSessionMode
 import app.gamenative.utils.DeviceGameStatsCache
 import app.gamenative.utils.SessionReport
 import app.gamenative.utils.DiagnosticsLog
@@ -2230,8 +2232,11 @@ abstract class BaseAppScreen {
             app.gamenative.ui.component.dialog.NexusLaunchLayoutDialog(
                 gameName = libraryItem.name,
                 busy = applyingInputChoice,
+                steamGame = libraryItem.gameSource == GameSource.STEAM,
+                steamOnline = app.gamenative.service.SteamService.isConnected && app.gamenative.service.SteamService.isLoggedIn,
+                offlineAvailable = isInstalledState && SteamUtils.hasStoredCredentials(),
                 onDismiss = { if (!applyingInputChoice) showInputChoice = false },
-                onSelect = { mode ->
+                onSelect = { mode, connection ->
                     if (!applyingInputChoice) {
                         applyingInputChoice = true
                         uiScope.launch {
@@ -2243,7 +2248,12 @@ abstract class BaseAppScreen {
                                     app.gamenative.inputcontrols.ControlProfileService.selectNexusLaunchLayout(context, container, manager, mode)
                                 }
                                 showInputChoice = false
-                                onDownloadInstallClick(context, libraryItem, onClickPlay)
+                                onDownloadInstallClick(context, libraryItem) { asContainer ->
+                                    if (!asContainer && libraryItem.gameSource == GameSource.STEAM) {
+                                        NexusSessionMode.request(appId, connection)
+                                    }
+                                    onClickPlay(asContainer)
+                                }
                                 delay(100)
                                 performStateRefresh(true)
                             } catch (e: CancellationException) {

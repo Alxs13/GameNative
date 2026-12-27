@@ -3700,4 +3700,15 @@
     <string name="nexus_launch_original_desc">Recupera la distribución previa a los modos nuevos.</string>
     <string name="nexus_launch_play">Jugar</string>
     <string name="nexus_launch_layout_error">No se pudieron aplicar los controles. No se inició el juego.</string>
+    <string name="nexus_session_title">Modo de conexión</string>
+    <string name="nexus_session_auto">Automático</string>
+    <string name="nexus_session_auto_desc">Usa el estado actual de conexión.</string>
+    <string name="nexus_session_offline">Jugar sin conexión</string>
+    <string name="nexus_session_offline_desc">Archivos locales y credenciales Steam guardadas. El juego debe admitir este modo.</string>
+    <string name="nexus_session_online">Jugar en línea</string>
+    <string name="nexus_session_online_desc">Requiere sesión Steam activa para multijugador. El servidor puede exigir otra validación.</string>
+    <string name="nexus_session_connected">Sesión Steam conectada</string>
+    <string name="nexus_session_disconnected">Sesión Steam desconectada</string>
+    <string name="nexus_session_offline_unavailable">Para jugar offline necesitas el juego instalado y credenciales Steam guardadas.</string>
+    <string name="nexus_session_online_unavailable">Conéctate a internet e inicia sesión en Steam antes de jugar en línea.</string>
 </resources>

@@ -2326,14 +2326,31 @@ fun PluviaMain(
                     }
 
                     HomeScreen(
-                        onClickPlay = { appId, asContainer ->
+                        onClickPlay = play@{ appId, asContainer ->
+                            val choice = app.gamenative.launch.NexusSessionMode.consume(appId)
+                            val steamGame = ContainerUtils.extractGameSourceFromContainerId(appId) == GameSource.STEAM
+                            if (steamGame && !asContainer) {
+                                if (choice == app.gamenative.launch.NexusSessionMode.Mode.OFFLINE &&
+                                    (!SteamUtils.hasStoredCredentials() || !SteamService.isAppInstalled(ContainerUtils.extractGameIdFromContainerId(appId)))) {
+                                    SnackbarManager.show(context.getString(R.string.nexus_session_offline_unavailable))
+                                    return@play
+                                }
+                                if (choice == app.gamenative.launch.NexusSessionMode.Mode.ONLINE &&
+                                    (!NetworkMonitor.hasInternet.value || !SteamService.isConnected || !SteamService.isLoggedIn)) {
+                                    SnackbarManager.show(context.getString(R.string.nexus_session_online_unavailable))
+                                    return@play
+                                }
+                            }
                             trackGameLaunched(context, appId)
                             viewModel.setLaunchedAppId(appId)
                             viewModel.setBootToContainer(asContainer)
                             viewModel.setTestGraphics(false)
                             viewModel.setDiagnostics(false)
                             viewModel.setDebugRun(false)
-                            val offline = isLaunchOffline(isOffline)
+                            val offline = app.gamenative.launch.NexusSessionMode.resolve(
+                                choice,
+                                isLaunchOffline(isOffline || (steamGame && !SteamService.isLoggedIn)),
+                            )
                             viewModel.setOffline(offline)
                             preLaunchApp(
                                 context = context,

@@ -3828,4 +3828,15 @@
     <string name="nexus_launch_original_desc">Restore the layout used before switching presets.</string>
     <string name="nexus_launch_play">Play</string>
     <string name="nexus_launch_layout_error">Unable to apply controls. Your game was not started.</string>
+    <string name="nexus_session_title">Connection mode</string>
+    <string name="nexus_session_auto">Automatic</string>
+    <string name="nexus_session_auto_desc">Use the current connection state.</string>
+    <string name="nexus_session_offline">Play offline</string>
+    <string name="nexus_session_offline_desc">Use local files and existing Steam credentials. Game must support offline play.</string>
+    <string name="nexus_session_online">Play online</string>
+    <string name="nexus_session_online_desc">Require an active Steam connection for multiplayer. Server authentication may still be required.</string>
+    <string name="nexus_session_connected">Steam session connected</string>
+    <string name="nexus_session_disconnected">Steam session disconnected</string>
+    <string name="nexus_session_offline_unavailable">Offline play needs an installed game and previously saved Steam credentials.</string>
+    <string name="nexus_session_online_unavailable">Connect to the internet and sign in to Steam before playing online.</string>
 </resources>
