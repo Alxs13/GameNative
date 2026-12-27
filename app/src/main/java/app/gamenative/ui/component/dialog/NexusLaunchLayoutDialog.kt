@@ -44,6 +44,11 @@ fun NexusLaunchLayoutDialog(
     onDiagnostics: (() -> Unit)?,
     onTestGraphics: (() -> Unit)?,
     onRestoreBackup: (() -> Unit)?,
+    onCommunity: (() -> Unit)?,
+    onExportProfile: (() -> Unit)?,
+    onImportProfile: (() -> Unit)?,
+    managedModsPaused: Boolean?,
+    onToggleManagedMods: (Boolean) -> Unit,
     onSelect: (String, NexusSessionMode.Mode) -> Unit,
 ) {
     var mode by remember(gameName) { mutableStateOf("current") }
@@ -117,6 +122,25 @@ fun NexusLaunchLayoutDialog(
                         onDiagnostics?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_diagnostics)) } }
                         onTestGraphics?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_graphics)) } }
                         onRestoreBackup?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_recovery_backups)) } }
+                        managedModsPaused?.let { paused ->
+                            HorizontalDivider()
+                            Text(stringResource(R.string.nexus_managed_mods_notice), style = MaterialTheme.typography.bodySmall)
+                            RingTextButton(enabled = !busy, onClick = { onToggleManagedMods(!paused) }) {
+                                Text(stringResource(if (paused) R.string.nexus_managed_mods_resume else R.string.nexus_managed_mods_pause))
+                            }
+                            if (paused) Text(stringResource(R.string.nexus_managed_mods_paused), color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+                if (onCommunity != null || onExportProfile != null || onImportProfile != null) {
+                    Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("NEXUS COMMUNITY", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.nexus_community_existing), style = MaterialTheme.typography.bodySmall)
+                            onCommunity?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_community_browse)) } }
+                            onExportProfile?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_community_export)) } }
+                            onImportProfile?.let { action -> RingTextButton(enabled = !busy, onClick = action) { Text(stringResource(R.string.nexus_community_import)) } }
+                        }
                     }
                 }
                 Text(stringResource(R.string.nexus_launch_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

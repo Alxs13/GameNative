@@ -2685,8 +2685,13 @@ object WorkshopManager {
         val appId = workshopContentDir.name.toIntOrNull() ?: -1
         val isSlayTheSpire = appId == SlayTheSpireModTheSpireCompatibility.APP_ID
         val isYomiHustle = appId == YOMI_HUSTLE_APP_ID
-        if (appId == IsaacAfterbirthWorkshop.APP_ID && workshopModPath.isBlank() && items.isNotEmpty() &&
-            syncIsaacLocal(gameRootDir, winePrefix, workshopContentDir, items.map { it.publishedFileId }.toSet())) return
+        if (appId == IsaacAfterbirthWorkshop.APP_ID && workshopModPath.isBlank() && winePrefix.isNotBlank()) {
+            if (IsaacAfterbirthWorkshop.paused(File(winePrefix))) {
+                syncIsaacLocal(gameRootDir, winePrefix, workshopContentDir, emptySet())
+                return
+            }
+            if (items.isNotEmpty() && syncIsaacLocal(gameRootDir, winePrefix, workshopContentDir, items.map { it.publishedFileId }.toSet())) return
+        }
 
         if (isSlayTheSpire) {
             SlayTheSpireModTheSpireCompatibility.cleanupManagedWorkshopFiles(gameRootDir)
@@ -4077,11 +4082,34 @@ object WorkshopManager {
         else workshopPayloadSize(itemDir) > 0L
     }
 
+    /** Only the AB+ automatic link route is eligible. Native/manual mods remain untouched. */
+    fun managedIsaacPauseState(context: Context, appId: Int): Boolean? {
+        if (appId != IsaacAfterbirthWorkshop.APP_ID || !SteamService.isAppInstalled(appId)) return null
+        val prefix = getContainerWinePrefix(context, appId)
+        val container = runCatching { ContainerUtils.getContainer(context, "STEAM_$appId") }.getOrNull() ?: return null
+        if (container.isLaunchRealSteam || container.getExtra("workshopModPath", "").isNotBlank()) return null
+        if (IsaacAfterbirthWorkshop.target(documentsMyGames(prefix), File(prefix), File(SteamService.getAppDirPath(appId))) == null) return null
+        return IsaacAfterbirthWorkshop.paused(File(prefix))
+    }
+
+    @Synchronized
+    fun setManagedIsaacPause(context: Context, appId: Int, paused: Boolean): Boolean {
+        if (managedIsaacPauseState(context, appId) == null) return false
+        val prefix = getContainerWinePrefix(context, appId)
+        if (!IsaacAfterbirthWorkshop.setPaused(File(prefix), paused)) return false
+        if (!paused) return true // Ordinary launch restores the currently selected downloads.
+        val cache = getWorkshopContentDir(prefix, appId)
+        val target = IsaacAfterbirthWorkshop.target(documentsMyGames(prefix), File(prefix), File(SteamService.getAppDirPath(appId))) ?: return false
+        return IsaacAfterbirthWorkshop.sync(target, cache, emptySet(), emptySet()).errors == 0
+    }
+
+    @Synchronized
     private fun syncIsaacLocal(gameRoot: File, winePrefix: String, workshopContentDir: File, enabledIds: Set<Long>): Boolean {
         if (winePrefix.isBlank()) return false
         val target = IsaacAfterbirthWorkshop.target(documentsMyGames(winePrefix), File(winePrefix), gameRoot) ?: return false
-        val ready = enabledIds.filterTo(mutableSetOf()) { isLocalWorkshopReady(IsaacAfterbirthWorkshop.APP_ID, workshopContentDir, it) }
-        val result = IsaacAfterbirthWorkshop.sync(target, workshopContentDir, enabledIds, ready)
+        val active = if (IsaacAfterbirthWorkshop.paused(File(winePrefix))) emptySet() else enabledIds
+        val ready = active.filterTo(mutableSetOf()) { isLocalWorkshopReady(IsaacAfterbirthWorkshop.APP_ID, workshopContentDir, it) }
+        val result = IsaacAfterbirthWorkshop.sync(target, workshopContentDir, active, ready)
         Timber.tag(TAG).i("Isaac AB+ local mods: linked=${result.linked}, missing=${result.missing}, errors=${result.errors}")
         return true
     }
@@ -4563,6 +4591,10 @@ object WorkshopManager {
         enabledIds: Set<Long>,
         context: Context,
     ): WorkshopUpdateCheck? {
+        if (managedIsaacPauseState(context, appId) == true) {
+            setManagedIsaacPause(context, appId, true)
+            return null
+        }
         val steamClient = SteamService.instance?.steamClient
         val steamId = SteamService.userSteamId
         if (steamClient == null || steamId == null) {

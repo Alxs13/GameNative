@@ -6,6 +6,18 @@ import java.io.File
 import java.nio.file.Files
 
 class IsaacAfterbirthWorkshopTest {
+    @Test fun pauseFlagIsReversibleAndDoesNotTouchPayload() {
+        val temp = Files.createTempDirectory("isaac-pause").toFile()
+        try {
+            val payload = File(temp, "payload").apply { writeText("keep") }
+            assertFalse(IsaacAfterbirthWorkshop.paused(temp))
+            assertTrue(IsaacAfterbirthWorkshop.setPaused(temp, true))
+            assertTrue(IsaacAfterbirthWorkshop.paused(temp))
+            assertTrue(IsaacAfterbirthWorkshop.setPaused(temp, false))
+            assertFalse(IsaacAfterbirthWorkshop.paused(temp))
+            assertEquals("keep", payload.readText())
+        } finally { temp.deleteRecursively() }
+    }
     @Test fun detectsAfterbirthButNotAmbiguousRepentance() {
         val temp = Files.createTempDirectory("isaac-test").toFile()
         try {

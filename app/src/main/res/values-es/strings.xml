@@ -3803,4 +3803,16 @@
     <string name="nexus_network_metered">Red de uso medido: las descargas grandes pueden consumir datos móviles.</string>
     <string name="nexus_network_bandwidth">Enlace estimado: %1$.1f Mbps bajada / %2$.1f Mbps subida</string>
     <string name="nexus_network_disclosure">Estimaciones de enlace de Android. No mide velocidad real, ping ni pérdida de paquetes. No envía sondas.</string>
+    <string name="nexus_managed_mods_notice">Solo ruta automática de Afterbirth+. La pausa retira enlaces de NEXUS, no mods manuales, suscripciones ni descargas.</string>
+    <string name="nexus_managed_mods_pause">Pausar mods administrados</string>
+    <string name="nexus_managed_mods_resume">Reactivar mods al iniciar</string>
+    <string name="nexus_managed_mods_paused">Enlaces administrados en pausa. Otros mods pueden seguir activos.</string>
+    <string name="nexus_managed_mods_error">No se completó el cambio de mods administrados. Revisa Workshop antes de jugar.</string>
+    <string name="nexus_community_existing">Consulta perfiles comunitarios existentes o intercambia archivos de configuración. No es una red social propia de Bee Games.</string>
+    <string name="nexus_community_browse">Explorar configuraciones comunitarias</string>
+    <string name="nexus_community_export">Exportar configuración</string>
+    <string name="nexus_community_import">Importar configuración</string>
+    <string name="nexus_console_title">Modo consola</string>
+    <string name="nexus_console_help">Controles grandes para mando, teclado o pantalla táctil. Abre la biblioteca habitual.</string>
+    <string name="nexus_console_exit">Volver al hub</string>
 </resources>

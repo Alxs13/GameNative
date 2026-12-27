@@ -8,6 +8,19 @@ import java.nio.file.LinkOption
 object IsaacAfterbirthWorkshop {
     const val APP_ID = 250900
     private const val LINK_PREFIX = "nexus_workshop_"
+    private const val PAUSE_MARKER = ".nexus-managed-workshop-paused"
+
+    fun paused(prefix: File): Boolean = Files.isRegularFile(File(prefix, PAUSE_MARKER).toPath(), LinkOption.NOFOLLOW_LINKS)
+
+    /** Store only a local mode flag, never a change to the Steam subscription or game data. */
+    fun setPaused(prefix: File, paused: Boolean): Boolean = runCatching {
+        if (!prefix.isDirectory) return false
+        val marker = File(prefix, PAUSE_MARKER).toPath()
+        if (Files.exists(marker, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(marker, LinkOption.NOFOLLOW_LINKS)) return false
+        if (paused) { if (!Files.exists(marker, LinkOption.NOFOLLOW_LINKS)) Files.createFile(marker) }
+        else Files.deleteIfExists(marker)
+        true
+    }.getOrDefault(false)
     data class Result(val linked: Int, val missing: Int, val errors: Int)
 
     /** Require evidence of AB+ first run and refuse an ambiguous Repentance installation. */

@@ -2234,6 +2234,16 @@ abstract class BaseAppScreen {
             val diagnosticsAction = getPlayWithDiagnosticsOption(context, libraryItem, onPlayWithDiagnostics)?.takeIf { it.enabled }
             val graphicsAction = getTestGraphicsOption(context, libraryItem, onTestGraphics)?.takeIf { it.enabled }
             val backupsAction = getRestoreSaveBackupOption(context, libraryItem)?.takeIf { it.enabled }
+            val communityAction = getBrowseCommunityConfigsOption(context, libraryItem)?.takeIf { it.enabled }
+            val exportAction = getExportConfigOption(context, libraryItem)?.takeIf { it.enabled }
+            val importAction = getImportConfigOption(context, libraryItem)?.takeIf { it.enabled }
+            val steamId = if (libraryItem.gameSource == GameSource.STEAM) ContainerUtils.extractGameIdFromContainerId(appId) else -1
+            var managedModsPaused by remember(appId) { mutableStateOf<Boolean?>(null) }
+            LaunchedEffect(appId) {
+                managedModsPaused = withContext(Dispatchers.IO) {
+                    app.gamenative.workshop.WorkshopManager.managedIsaacPauseState(context, steamId)
+                }
+            }
             fun recoveryAction(option: AppMenuOption?): (() -> Unit)? = option?.let {
                 {
                     if (!applyingInputChoice) {
@@ -2259,6 +2269,30 @@ abstract class BaseAppScreen {
                 onDiagnostics = recoveryAction(diagnosticsAction),
                 onTestGraphics = recoveryAction(graphicsAction),
                 onRestoreBackup = recoveryAction(backupsAction),
+                onCommunity = recoveryAction(communityAction),
+                onExportProfile = recoveryAction(exportAction),
+                onImportProfile = recoveryAction(importAction),
+                managedModsPaused = managedModsPaused,
+                onToggleManagedMods = { paused ->
+                    if (!applyingInputChoice) {
+                        applyingInputChoice = true
+                        uiScope.launch {
+                            try {
+                                val success = withContext(Dispatchers.IO) {
+                                    app.gamenative.workshop.WorkshopManager.setManagedIsaacPause(context, steamId, paused)
+                                }
+                                managedModsPaused = withContext(Dispatchers.IO) {
+                                    app.gamenative.workshop.WorkshopManager.managedIsaacPauseState(context, steamId)
+                                }
+                                if (!success) SnackbarManager.show(context.getString(R.string.nexus_managed_mods_error))
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                SnackbarManager.show(context.getString(R.string.nexus_managed_mods_error))
+                            } finally { applyingInputChoice = false }
+                        }
+                    }
+                },
                 onSelect = { mode, connection ->
                     if (!applyingInputChoice) {
                         applyingInputChoice = true

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -47,6 +48,11 @@ fun NexusWelcomeHub(
     onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
+    var consoleMode by rememberSaveable { mutableStateOf(false) }
+    if (consoleMode) {
+        NexusConsoleHub(onLibrary, onRecent, onFavorites, onDownloads, onSettings, onExit = { consoleMode = false })
+        return
+    }
     var showAtStartup by remember { mutableStateOf(NexusHubPreferences.enabled(context)) }
     val freeStorage by produceState<String?>(null, context) {
         value = withContext(Dispatchers.IO) {
@@ -75,6 +81,7 @@ fun NexusWelcomeHub(
                 Text(stringResource(R.string.nexus_hub_welcome), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.nexus_hub_intro), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = onLibrary, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nexus_hub_library)) }
+                OutlinedButton(onClick = { consoleMode = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nexus_console_title)) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDownloads, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.destination_downloads)) }
                     OutlinedButton(onClick = onSettings, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_text)) }

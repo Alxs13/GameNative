@@ -3931,4 +3931,16 @@
     <string name="nexus_network_metered">Metered network: large downloads may consume mobile data.</string>
     <string name="nexus_network_bandwidth">Estimated link: %1$.1f Mbps down / %2$.1f Mbps up</string>
     <string name="nexus_network_disclosure">Android link estimates only. Not a speed, ping or packet-loss test. No network probe is sent.</string>
+    <string name="nexus_managed_mods_notice">Afterbirth+ automatic route only. Pause removes NEXUS-managed links, not manual mods, subscriptions or downloads.</string>
+    <string name="nexus_managed_mods_pause">Pause managed mods</string>
+    <string name="nexus_managed_mods_resume">Resume managed mods on next launch</string>
+    <string name="nexus_managed_mods_paused">Managed links paused. Other mods may still load.</string>
+    <string name="nexus_managed_mods_error">Could not complete the managed-mod change. Review Workshop before playing.</string>
+    <string name="nexus_community_existing">Browse existing community profiles or exchange configuration files. Not a separate Bee Games social service.</string>
+    <string name="nexus_community_browse">Browse community configurations</string>
+    <string name="nexus_community_export">Export configuration</string>
+    <string name="nexus_community_import">Import configuration</string>
+    <string name="nexus_console_title">Console mode</string>
+    <string name="nexus_console_help">Large controls for a controller, keyboard or touch. Opens the normal game library.</string>
+    <string name="nexus_console_exit">Return to hub</string>
 </resources>
