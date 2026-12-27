@@ -3820,4 +3820,10 @@
     <string name="nexus_runtime_refresh">Actualizar inventario</string>
     <string name="nexus_workshop_incomplete">No se pudo verificar la lista completa de suscripciones. Se conservan las selecciones existentes; no se puede guardar hasta completar la actualización.</string>
     <string name="nexus_workshop_retry">Reintentar actualización</string>
+    <string name="nexus_ai_lab_title">NEXUS AI Lab · Experimental</string>
+    <string name="nexus_ai_lab_unavailable">Sin estimación validada. Se requieren al menos ocho sesiones medidas distintas con igual límite de FPS y rendimiento predictivo suficiente.</string>
+    <string name="nexus_ai_lab_estimate">FPS P10 estimado para la próxima sesión: %1$.1f</string>
+    <string name="nexus_ai_lab_evidence">Observaciones: %1$d · Predicciones de validación secuencial: %2$d</string>
+    <string name="nexus_ai_lab_mae">Error absoluto medio histórico: %1$.1f FPS · Referencia de sesión anterior: %2$.1f FPS</string>
+    <string name="nexus_ai_lab_scope">Modelo local de mediana móvil. Muestra retrospectiva pequeña; no es garantía, intervalo de confianza ni prueba de ajustes gráficos. Sin cambios automáticos ni subida de datos.</string>
 </resources>

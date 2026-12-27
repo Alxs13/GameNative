@@ -3948,4 +3948,10 @@
     <string name="nexus_runtime_refresh">Refresh inventory</string>
     <string name="nexus_workshop_incomplete">The full subscription list could not be verified. Existing selections are preserved; saving is disabled until a complete refresh.</string>
     <string name="nexus_workshop_retry">Retry subscription refresh</string>
+    <string name="nexus_ai_lab_title">NEXUS AI Lab · Experimental</string>
+    <string name="nexus_ai_lab_unavailable">No validated estimate. At least eight distinct measured sessions with the same FPS cap and sufficient predictive performance are required.</string>
+    <string name="nexus_ai_lab_estimate">Estimated next-session P10 FPS: %1$.1f</string>
+    <string name="nexus_ai_lab_evidence">Observations: %1$d · Sequential validation predictions: %2$d</string>
+    <string name="nexus_ai_lab_mae">Historical mean absolute error: %1$.1f FPS · Previous-session baseline: %2$.1f FPS</string>
+    <string name="nexus_ai_lab_scope">Local rolling-median model. Small retrospective sample; not a guarantee, confidence interval, or test of graphics settings. No automatic changes or upload.</string>
 </resources>

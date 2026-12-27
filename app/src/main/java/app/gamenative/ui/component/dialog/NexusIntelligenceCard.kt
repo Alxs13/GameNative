@@ -18,6 +18,7 @@ import app.gamenative.optimize.NexusAdvice
 import app.gamenative.optimize.NexusSessionAdvice
 import app.gamenative.optimize.NexusBenchmark
 import app.gamenative.optimize.NexusBenchmarkSample
+import app.gamenative.optimize.NexusLocalPredictor
 import app.gamenative.optimize.NexusSessionHistory
 import app.gamenative.ui.component.RingTextButton
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,7 @@ fun NexusIntelligenceCard(gameId: String) {
     val scope = rememberCoroutineScope()
     var sessions by remember(gameId) { mutableStateOf<List<NexusBenchmarkSample>>(emptyList()) }
     val sample = sessions.firstOrNull()?.summary
+    val prediction = remember(sessions) { NexusLocalPredictor.estimate(sessions) }
     var loaded by remember(gameId) { mutableStateOf(false) }
     var clearing by remember(gameId) { mutableStateOf(false) }
     LaunchedEffect(gameId) {
@@ -69,6 +71,16 @@ fun NexusIntelligenceCard(gameId: String) {
                     }
                 }
                 Text(stringResource(R.string.nexus_bench_note),style=MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.nexus_ai_lab_title),style=MaterialTheme.typography.titleSmall)
+                val p = prediction
+                if (p == null) {
+                    Text(stringResource(R.string.nexus_ai_lab_unavailable),style=MaterialTheme.typography.bodySmall)
+                } else {
+                    Text(stringResource(R.string.nexus_ai_lab_estimate,p.estimatedP10),style=MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.nexus_ai_lab_evidence,p.observations,p.validationCount),style=MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.nexus_ai_lab_mae,p.validationMae,p.baselineMae),style=MaterialTheme.typography.bodySmall)
+                }
+                Text(stringResource(R.string.nexus_ai_lab_scope),style=MaterialTheme.typography.labelSmall)
                 RingTextButton(enabled = !clearing, onClick = {
                     clearing = true
                     scope.launch {
