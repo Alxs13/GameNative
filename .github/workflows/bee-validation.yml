@@ -1,0 +1,66 @@
+name: Bee Games development validation
+on:
+  push:
+    branches: [bee-commercial-prep]
+    paths:
+      - 'app/**'
+      - 'commercial/**'
+      - 'tools/**'
+      - '.github/workflows/bee-validation.yml'
+      - 'gradle/**'
+      - '*.gradle.kts'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bee-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  commercial-policy-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test commercial/*.test.mjs
+  android-development-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;27.3.13750724" "cmake;3.22.1" "build-tools;34.0.0"
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /mnt/nexus.swap
+          sudo chmod 600 /mnt/nexus.swap
+          sudo mkswap /mnt/nexus.swap
+          sudo swapon /mnt/nexus.swap
+      - name: Compile internal development APK (no distribution)
+        run: bash tools/build-nexus-test.sh
+      - name: Verify debug APK
+        run: |
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/nexus-gaming-test.apk
+          sha256sum -c dist/nexus-gaming-test.apk.sha256
+      - name: Targeted regression tests
+        run: |
+          bash ./gradlew --no-daemon --stacktrace :app:testModernDebugUnitTest \
+            --tests 'app.gamenative.launch.NexusSessionModeTest' \
+            --tests 'app.gamenative.workshop.IsaacAfterbirthWorkshopTest' \
+            --tests 'app.gamenative.workshop.WorkshopPathSafetyTest' \
+            --tests 'app.gamenative.utils.NexusLogRedactorTest'
+      # Deliberately no artifact upload, production signing, release or deployment.
