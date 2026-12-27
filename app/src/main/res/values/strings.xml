@@ -3931,4 +3931,11 @@
     <string name="nexus_bench_not_comparable">No comparison: two distinct sessions of at least 120 seconds with the same known FPS cap and measured metrics are required.</string>
     <string name="nexus_bench_note">Observational difference only. Scenes, settings and device conditions may differ. No causal improvement established.</string>
     <string name="nexus_bench_clear">Delete all local summaries for this game</string>
+    <string name="nexus_support_title">NEXUS Support · Local diagnostics</string>
+    <string name="nexus_support_subtitle">Review and export a minimal technical report</string>
+    <string name="nexus_support_note">This report contains device resource readings, Android version and recent application exit categories. No raw logs, passwords, game names, account identifiers or save files are included. Review the preview before exporting. NEXUS does not upload it; choose your destination carefully.</string>
+    <string name="nexus_support_failed">Could not complete diagnostics or save the report.</string>
+    <string name="nexus_support_saved">Report saved to the selected destination.</string>
+    <string name="nexus_support_refresh">Refresh readings</string>
+    <string name="nexus_support_export">Export report</string>
 </resources>

@@ -3803,4 +3803,11 @@
     <string name="nexus_bench_not_comparable">Sin comparación: se requieren dos sesiones distintas de al menos 120 segundos, con el mismo límite de FPS conocido y métricas medidas.</string>
     <string name="nexus_bench_note">Diferencia observacional. Pueden variar escenas, ajustes y condiciones del equipo. No demuestra una mejora causal.</string>
     <string name="nexus_bench_clear">Eliminar todos los resúmenes locales de este juego</string>
+    <string name="nexus_support_title">NEXUS Support · Diagnóstico local</string>
+    <string name="nexus_support_subtitle">Revisar y exportar un informe técnico mínimo</string>
+    <string name="nexus_support_note">Este informe contiene lecturas de recursos, versión de Android y categorías recientes de cierre de la aplicación. No incluye registros completos, contraseñas, nombres de juegos, identificadores de cuentas ni partidas guardadas. Revisa la vista previa antes de exportar. NEXUS no lo sube; elige el destino con cuidado.</string>
+    <string name="nexus_support_failed">No se pudo completar el diagnóstico o guardar el informe.</string>
+    <string name="nexus_support_saved">Informe guardado en el destino seleccionado.</string>
+    <string name="nexus_support_refresh">Actualizar lecturas</string>
+    <string name="nexus_support_export">Exportar informe</string>
 </resources>
