@@ -216,6 +216,16 @@ public class InputControlsView extends View {
         return editMode;
     }
 
+    private boolean nexusDeferredLayoutSave = false;
+
+    public void setNexusDeferredLayoutSave(boolean deferred) {
+        nexusDeferredLayoutSave = deferred;
+    }
+
+    public boolean isNexusDeferredLayoutSave() {
+        return nexusDeferredLayoutSave;
+    }
+
     public void setEditMode(boolean editMode) {
         if (this.editMode != editMode) cancelTouchRouting();
         this.editMode = editMode;
@@ -258,7 +268,7 @@ public class InputControlsView extends View {
                 int oldSnappingSize = Math.max(1, oldw / 100);
                 int oldMaxWidth = Math.max(1, (int)Mathf.roundTo(oldw, oldSnappingSize));
                 int oldMaxHeight = Math.max(1, (int)Mathf.roundTo(oldh, oldSnappingSize));
-                if (!profile.saveElementsForLayoutSize(oldMaxWidth, oldMaxHeight)) {
+                if (nexusDeferredLayoutSave || !profile.saveElementsForLayoutSize(oldMaxWidth, oldMaxHeight)) {
                     int newMaxWidth = Math.max(1, getMaxWidth());
                     int newMaxHeight = Math.max(1, getMaxHeight());
                     for (ControlElement element : profile.getElements()) {
@@ -370,7 +380,7 @@ public class InputControlsView extends View {
             element.setX(centerX);
             element.setY(centerY);
             profile.addElement(element);
-            profile.save();
+            if (!nexusDeferredLayoutSave) profile.save();
             selectElement(element);
             return true;
         }
@@ -381,7 +391,7 @@ public class InputControlsView extends View {
         if (editMode && selectedElement != null && profile != null) {
             profile.removeElement(selectedElement);
             selectedElement = null;
-            profile.save();
+            if (!nexusDeferredLayoutSave) profile.save();
             invalidate();
             return true;
         }
@@ -1535,7 +1545,7 @@ public class InputControlsView extends View {
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL: {
-                    if (selectedElement != null && profile != null) profile.save();
+                    if (selectedElement != null && profile != null && !nexusDeferredLayoutSave) profile.save();
                     if (moveCursor) cursor.set((int)Mathf.roundTo(event.getX(), snappingSize), (int)Mathf.roundTo(event.getY(), snappingSize));
                     invalidate();
                     break;

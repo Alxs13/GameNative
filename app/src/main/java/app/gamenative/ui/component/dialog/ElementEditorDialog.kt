@@ -282,7 +282,7 @@ fun ElementEditorDialog(
         }
 
         applyCurrentControlAppearance()
-        view.profile?.save()
+        if (!view.isNexusDeferredLayoutSave) view.profile?.save()
         view.invalidate()
         hasUnsavedChanges = false
     }

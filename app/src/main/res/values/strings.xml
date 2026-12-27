@@ -325,7 +325,7 @@
     <string name="dpad_left">D-Pad Left</string>
     <string name="dpad_right">D-Pad Right</string>
     <string name="input_controls">On-screen Controller</string>
-    <string name="edit_controls">Edit On-screen Controller</string>
+    <string name="edit_controls">Edit button layout</string>
     <string name="on_screen_controller_settings">On-screen Controller Settings</string>
     <string name="mouse_speed">Mouse Speed</string>
     <string name="mouse_speed_subtitle">Adjust pointer speed for touch movement and controls assigned to move the mouse. Shooter Mode uses its own look sensitivity.</string>
@@ -337,7 +337,7 @@
     <string name="sc_edit_layout">Overlay Layout</string>
     <string name="sc_edit_keyboard">Keyboard Layout</string>
     <string name="sc_edit_configs">Manage Configs</string>
-    <string name="control_profiles">Control Profiles</string>
+    <string name="control_profiles">Saved control layouts</string>
     <string name="control_profiles_empty">No control profiles are available.</string>
     <string name="control_profile_applied_sections">Settings applied: %1$d/%2$d</string>
     <string name="control_profile_apply">Apply</string>
@@ -519,7 +519,7 @@
     <string name="element_position_size">Position: (%1$d, %2$d) • Size: %3$.2fx</string>
     <string name="appearance">Appearance</string>
     <string name="size_subtitle">%.2fx</string>
-    <string name="label_text">Label Text</string>
+    <string name="label_text">Button label</string>
     <string name="label_text_subtitle">Custom text for this button</string>
     <string name="element_type">Element Type</string>
     <string name="element_type_subtitle">Change the type of this control</string>
@@ -3809,4 +3809,10 @@
     <string name="nexus_touch_deadzone_desc">Ignore small movements near the center.</string>
     <string name="nexus_touch_dpad">D-pad threshold</string>
     <string name="nexus_touch_dpad_desc">Lower values activate directions with shorter movement.</string>
+    <string name="nexus_layout_saved">Game layout saved</string>
+    <string name="nexus_layout_save_failed">Could not save layout. Your editor is still open.</string>
+    <string name="nexus_layout_drag">Drag toolbar to move</string>
+    <string name="nexus_layout_library_title">Your controller layouts</string>
+    <string name="nexus_layout_library_desc">Save a named copy of the current controls, including button labels, bindings and positions. Apply it to another game or export it.</string>
+    <string name="nexus_layout_save_copy">Save current layout as a profile</string>
 </resources>

@@ -143,9 +143,9 @@ internal fun ListViewCard(
         colors = CardDefaults.cardColors(
             containerColor = PluviaTheme.cardColor(
                 if (isFocused) {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f)
+                    MaterialTheme.colorScheme.surface
                 },
             ),
         ),
@@ -154,7 +154,7 @@ internal fun ListViewCard(
                 1.dp,
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
             )
-            else -> null
+            else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         },
     ) {
         Row(
@@ -209,10 +209,10 @@ internal fun ListViewCard(
                     } else {
                         appInfo.name
                     },
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = PluviaTheme.onCardColor(MaterialTheme.colorScheme.onSurface),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
 

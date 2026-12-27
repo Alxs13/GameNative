@@ -395,6 +395,23 @@ fun ControlProfileLibraryDialog(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    item(key = "nexus-layout-save") {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(stringResource(R.string.nexus_layout_library_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.nexus_layout_library_desc), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                                RingButton(enabled = !loading, onClick = ::openCreate) {
+                                    Text(stringResource(R.string.nexus_layout_save_copy))
+                                }
+                            }
+                        }
+                    }
                     if (orderedEntries.isEmpty()) {
                         item(key = "empty-library") {
                             Text(

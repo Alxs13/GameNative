@@ -336,7 +336,7 @@
     <string name="dpad_left">Cruceta izquierda</string>
     <string name="dpad_right">Cruceta derecha</string>
     <string name="input_controls">Controles en pantalla</string>
-    <string name="edit_controls">Editar controles en pantalla</string>
+    <string name="edit_controls">Editar distribución de botones</string>
     <string name="on_screen_controller_settings">Ajustes de controles en pantalla</string>
     <string name="mouse_speed">Velocidad del ratón</string>
     <string name="mouse_speed_subtitle">Ajusta la velocidad del puntero para el movimiento táctil y los controles asignados a mover el ratón. El modo shooter usa su propia sensibilidad de vista.</string>
@@ -470,7 +470,7 @@
     <string name="element_position_size">Posición: (%1$d, %2$d) • Tamaño: %3$.2fx</string>
     <string name="appearance">Apariencia</string>
     <string name="size_subtitle">%.2fx</string>
-    <string name="label_text">Texto de etiqueta</string>
+    <string name="label_text">Letra o nombre del botón</string>
     <string name="label_text_subtitle">Texto personalizado para este botón.</string>
     <string name="element_type">Tipo de elemento</string>
     <string name="element_type_subtitle">Cambia el tipo de este control.</string>
@@ -3381,7 +3381,7 @@
     <string name="nexus_apply_failure_title">Falló la última instalación del mod</string>
     <string name="nexus_apply_failure_description">El mod no se marcó como instalado. Los cambios se revirtieron cuando pudieron verificarse de forma segura. Revisa los errores de archivo de abajo y vuelve a Colocación para corregir o reintentar este mod.</string>
     <string name="nexus_apply_failure_details">Errores de archivo: %1$d</string>
-    <string name="control_profiles">Perfiles de controles</string>
+    <string name="control_profiles">Distribuciones guardadas</string>
     <string name="more_options">Más opciones</string>
     <string name="control_profiles_empty">No hay perfiles de controles disponibles.</string>
     <string name="control_profile_applied_sections">Aplicado · %1$d de %2$d ajustes</string>
@@ -3681,4 +3681,10 @@
     <string name="nexus_touch_deadzone_desc">Ignora movimientos pequeños cerca del centro del stick.</string>
     <string name="nexus_touch_dpad">Sensibilidad de cruceta</string>
     <string name="nexus_touch_dpad_desc">Un umbral menor activa las direcciones con menos desplazamiento.</string>
+    <string name="nexus_layout_saved">Distribución del juego guardada</string>
+    <string name="nexus_layout_save_failed">No se pudo guardar. El editor sigue abierto.</string>
+    <string name="nexus_layout_drag">Arrastra para mover la barra</string>
+    <string name="nexus_layout_library_title">Tus distribuciones de controles</string>
+    <string name="nexus_layout_library_desc">Guarda una copia con nombre de tus controles, incluidas letras, asignaciones y posiciones. Aplícala a otro juego o expórtala.</string>
+    <string name="nexus_layout_save_copy">Guardar distribución como perfil</string>
 </resources>

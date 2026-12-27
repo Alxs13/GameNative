@@ -1498,6 +1498,7 @@ fun XServerScreen(
                     }
 
                     ui.isEditMode = true
+                    PluviaApp.inputControlsView?.setNexusDeferredLayoutSave(true)
                     PluviaApp.inputControlsView?.setEditMode(true)
                     PluviaApp.inputControlsView?.let { icView ->
                         // Wait for view to be laid out before loading elements
@@ -3323,9 +3324,14 @@ fun XServerScreen(
                     PluviaApp.inputControlsView?.removeElement()
                 },
                 onSave = {
-                    // Save profile changes
-                    PluviaApp.inputControlsView?.profile?.save()
-                    PluviaApp.inputControlsView?.onControlsProfileContentChanged(false)
+                    // Commit the complete per-game layout only after explicit confirmation.
+                    val controlsView = PluviaApp.inputControlsView
+                    if (controlsView?.profile?.save() != true) {
+                        SnackbarManager.show(context.getString(R.string.nexus_layout_save_failed))
+                    } else {
+                    controlsView.setNexusDeferredLayoutSave(false)
+                    controlsView.onControlsProfileContentChanged(false)
+                    SnackbarManager.show(context.getString(R.string.nexus_layout_saved))
                     // Clear snapshot since changes were accepted
                     ui.elementPositionsSnapshot = emptyMap()
                     // Exit edit mode
@@ -3337,26 +3343,20 @@ fun XServerScreen(
                     }
                     ui.keepPausedForEditor = false
                     resumeIfAllowedAfterOverlay()
+                    }
                 },
                 onClose = {
-                    // Restore element positions from snapshot (cancel behavior)
-                    if (ui.elementPositionsSnapshot.isNotEmpty()) {
-                        ui.elementPositionsSnapshot.forEach { (element, position) ->
-                            element.setX(position.first)
-                            element.setY(position.second)
-                        }
-                        ui.elementPositionsSnapshot = emptyMap()
+                    // Reload the last committed layout, including labels, sizes and bindings.
+                    ui.elementPositionsSnapshot = emptyMap()
+                    val controlsView = PluviaApp.inputControlsView
+                    controlsView?.setEditMode(false)
+                    controlsView?.setNexusDeferredLayoutSave(false)
+                    controlsView?.let { view ->
+                        view.profile?.loadElements(view)
+                        view.onControlsProfileContentChanged(true)
+                        view.invalidate()
                     }
-
-                    // Exit edit mode without saving
                     ui.isEditMode = false
-                    PluviaApp.inputControlsView?.setEditMode(false)
-                    // Force redraw on next frame to ensure grid is removed
-                    PluviaApp.inputControlsView?.post {
-                        PluviaApp.inputControlsView?.profile?.loadElements(PluviaApp.inputControlsView)
-                        PluviaApp.inputControlsView?.profile?.save()
-                        PluviaApp.inputControlsView?.invalidate()
-                    }
                     ui.keepPausedForEditor = false
                     resumeIfAllowedAfterOverlay()
                 },
@@ -3827,8 +3827,8 @@ private fun EditModeToolbar(
             modifier = Modifier
                 .wrapContentSize()
                 .background(
-                    color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.8f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                    color = androidx.compose.ui.graphics.Color(0xF21B1D20),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                 )
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -3837,44 +3837,44 @@ private fun EditModeToolbar(
             // Drag handle indicator
             Icon(
                 imageVector = Icons.Default.Menu,
-                contentDescription = "Drag to move",
+                contentDescription = stringResource(R.string.nexus_layout_drag),
                 tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
                 modifier = Modifier.padding(end = 4.dp)
             )
 
             // Add button
             TextButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = "Add", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Add, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFFFBF47))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.add), color = androidx.compose.ui.graphics.Color.White)
             }
 
             // Edit button
             TextButton(onClick = onEdit) {
-                Icon(Icons.Default.Edit, contentDescription = "Edit", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Edit, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFFFBF47))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.edit), color = androidx.compose.ui.graphics.Color.White)
             }
 
             // Delete button
             TextButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Delete, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFFFBF47))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.delete), color = androidx.compose.ui.graphics.Color.White)
             }
 
             // Save button
             TextButton(onClick = onSave) {
-                Icon(Icons.Default.Check, contentDescription = "Save", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Check, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFFFBF47))
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(stringResource(R.string.save), color = androidx.compose.ui.graphics.Color.White)
             }
 
             // Close button
             TextButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Close, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFFFBF47))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.close), color = androidx.compose.ui.graphics.Color.White)
+                Text(stringResource(R.string.cancel), color = androidx.compose.ui.graphics.Color.White)
             }
         }
     }

@@ -309,7 +309,7 @@ internal fun GridViewCard(
                     1.dp,
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
                 )
-                else -> null
+                else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             },
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -501,7 +501,7 @@ internal fun GridViewCard(
                                 }
                             },
                             color = titleColor,
-                            maxLines = if (paneType == PaneType.GRID_CAPSULE) 2 else 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
