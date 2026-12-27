@@ -29,6 +29,8 @@ object NexusOfferPreferences {
     private const val NAME = "nexus_offer_alerts"
     private const val ENABLED = "enabled"
     private const val LAST_SHOWN = "last_shown"
+    private const val RECENT_IDS = "recent_ids"
+    private const val LAST_STORE = "last_store"
     fun prefs(context: Context) = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
     fun enabled(context: Context) = prefs(context).getBoolean(ENABLED, false)
     fun setEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean(ENABLED, enabled).apply() }
@@ -36,7 +38,19 @@ object NexusOfferPreferences {
         val last = prefs(context).getLong(LAST_SHOWN, 0L)
         return System.currentTimeMillis() - last >= 12L * 60 * 60 * 1000
     }
-    fun shown(context: Context) { prefs(context).edit().putLong(LAST_SHOWN, System.currentTimeMillis()).apply() }
+    fun choose(context: Context, candidates: List<NexusOffer>): NexusOffer? {
+        val prefs = prefs(context)
+        val recent = prefs.getString(RECENT_IDS, "").orEmpty().lineSequence().filter { it.isNotEmpty() }.toSet()
+        val lastStore = prefs.getString(LAST_STORE, "")
+        val fresh = candidates.filter { it.id !in recent && (it.endsAt == null || Instant.now().isBefore(it.endsAt)) }
+        return fresh.firstOrNull { it.store != lastStore } ?: fresh.firstOrNull()
+    }
+    fun shown(context: Context, offer: NexusOffer) {
+        val p = prefs(context)
+        val recent = (listOf(offer.id) + p.getString(RECENT_IDS, "").orEmpty().lines()).filter { it.isNotEmpty() }.distinct().take(32)
+        p.edit().putLong(LAST_SHOWN, System.currentTimeMillis())
+            .putString(LAST_STORE, offer.store).putString(RECENT_IDS, recent.joinToString("\n")).apply()
+    }
 }
 
 @Composable
@@ -77,8 +91,8 @@ fun NexusOffersOverlay(isOffline: Boolean, modifier: Modifier = Modifier) {
         val region = Locale.getDefault().country
         val candidates = NexusOfferFeed.load(region)
         if (!NexusOfferPreferences.enabled(context) || !NexusOfferPreferences.canShow(context)) return@LaunchedEffect
-        val candidate = candidates.firstOrNull { it.endsAt == null || Instant.now().isBefore(it.endsAt) } ?: return@LaunchedEffect
-        NexusOfferPreferences.shown(context)
+        val candidate = NexusOfferPreferences.choose(context, candidates) ?: return@LaunchedEffect
+        NexusOfferPreferences.shown(context, candidate)
         offer = candidate
         delay(10000)
         offer = null
