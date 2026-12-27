@@ -2081,6 +2081,9 @@ abstract class BaseAppScreen {
         }
 
         val launchActivity = context as? android.app.Activity
+        // Re-resolve when a game changes runtime; WebView uses its own input settings.
+        val launchRuntime = Html5Routing.rememberRuntime(context, libraryItem.appId, displayInfo.gameId)
+        val isHtml5 = launchRuntime == Container.RUNTIME_WEBVIEW
         var showReadiness by remember { mutableStateOf(false) }
         var showInputChoice by remember(appId) { mutableStateOf(false) }
         var applyingInputChoice by remember(appId) { mutableStateOf(false) }
