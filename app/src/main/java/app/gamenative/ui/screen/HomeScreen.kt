@@ -4,6 +4,9 @@ import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -74,6 +77,7 @@ fun HomeScreen(
         }
     }
     val barBlur = rememberBarBlurState()
+    Box(modifier = Modifier.fillMaxSize()) {
     if (PluviaTheme.hasBackdrop) {
         Box(modifier = Modifier.fillMaxSize()) {
             ThemeBackdrop(modifier = Modifier.barBlurSource(barBlur))
@@ -81,6 +85,10 @@ fun HomeScreen(
         }
     } else {
         if (barBlur == null) content() else CompositionLocalProvider(LocalBarBlur provides barBlur, content)
+    }
+    if (homeState.currentDestination == HomeDestination.Library && !isOffline) {
+        NexusDealsOverlay(Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 8.dp))
+    }
     }
 }
 

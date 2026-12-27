@@ -3874,4 +3874,11 @@
     <string name="nexus_intel_uncertain">Insufficient diagnostic confidence. Measure another comparable session.</string>
     <string name="nexus_intel_clear">Delete last local summary</string>
     <string name="nexus_intel_local">Local rule-based advice, not an FPS prediction or automatic tuning.</string>
+    <string name="nexus_deals_title">NEXUS Deals</string>
+    <string name="nexus_deals_source">Prices from CheapShark (USD), cached for one hour. Availability and regional prices may differ; verify at checkout.</string>
+    <string name="nexus_deals_price">%1$s · USD %2$s · %3$d%% off</string>
+    <string name="nexus_deals_open">View deal</string>
+    <string name="nexus_deals_refresh">Check offers</string>
+    <string name="nexus_deals_error">Could not check deals. Try later.</string>
+    <string name="nexus_deals_empty">No valid offers returned.</string>
 </resources>

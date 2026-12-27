@@ -3746,4 +3746,11 @@
     <string name="nexus_intel_uncertain">Confianza diagnóstica insuficiente. Mide otra sesión comparable.</string>
     <string name="nexus_intel_clear">Eliminar último resumen local</string>
     <string name="nexus_intel_local">Recomendaciones locales por reglas, sin predicción de FPS ni ajustes automáticos.</string>
+    <string name="nexus_deals_title">NEXUS Deals</string>
+    <string name="nexus_deals_source">Precios de CheapShark (USD), con caché de una hora. La disponibilidad y el precio regional pueden variar; verifica antes de pagar.</string>
+    <string name="nexus_deals_price">%1$s · USD %2$s · %3$d%% de descuento</string>
+    <string name="nexus_deals_open">Ver oferta</string>
+    <string name="nexus_deals_refresh">Consultar ofertas</string>
+    <string name="nexus_deals_error">No se pudieron consultar ofertas. Intenta más tarde.</string>
+    <string name="nexus_deals_empty">No se encontraron ofertas válidas.</string>
 </resources>
