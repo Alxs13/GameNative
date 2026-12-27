@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-const assets=new Map([['/account/',['index.html','text/html; charset=utf-8']],['/account/entry.mjs',['entry.mjs','text/javascript; charset=utf-8']],['/account/signup.mjs',['signup.mjs','text/javascript; charset=utf-8']]]);
+const assets=new Map([['/account/security/',['security.html','text/html; charset=utf-8']],['/account/security.mjs',['security.mjs','text/javascript; charset=utf-8']],['/account/security-entry.mjs',['security-entry.mjs','text/javascript; charset=utf-8']],['/account/',['index.html','text/html; charset=utf-8']],['/account/entry.mjs',['entry.mjs','text/javascript; charset=utf-8']],['/account/signup.mjs',['signup.mjs','text/javascript; charset=utf-8']]]);
 export function withAccountRegistration(handler,{projectUrl,publishableKey,enabled=false}={}){
  const valid=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(projectUrl??'')&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey??'');
  const available=enabled===true&&valid;
