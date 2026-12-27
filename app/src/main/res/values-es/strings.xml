@@ -3782,4 +3782,17 @@
     <string name="nexus_studio_count">%1$d de %2$d perfiles</string>
     <string name="nexus_studio_reset">Limpiar filtros</string>
     <string name="nexus_studio_no_match">Ningún perfil coincide con estos filtros.</string>
+    <string name="nexus_update_title">NEXUS Update Center</string>
+    <string name="nexus_update_subtitle">Inspeccionar una APK antes de actualizar</string>
+    <string name="nexus_update_note">Selecciona una APK local, no un ZIP. Se comparan paquete, versión y certificados de firma informados. No sustituye la verificación de instalación de Android.</string>
+    <string name="nexus_update_choose">Seleccionar APK</string>
+    <string name="nexus_update_failed">No se pudo inspeccionar la APK. Revisa el formato, tamaño y espacio libre.</string>
+    <string name="nexus_update_wrong_package">Paquete de aplicación distinto. No instales como actualización.</string>
+    <string name="nexus_update_unknown_signer">Información de firma no disponible.</string>
+    <string name="nexus_update_signer_mismatch">Certificado diferente. No desinstales tu aplicación actual para resolverlo.</string>
+    <string name="nexus_update_downgrade">Versión anterior detectada. No se recomienda retroceder.</string>
+    <string name="nexus_update_same">Mismo código de versión y certificado informado coincidente. No se acredita una versión más reciente.</string>
+    <string name="nexus_update_newer">Código de versión superior y certificado informado coincidente. Android aún debe verificar la instalación.</string>
+    <string name="nexus_update_versions">Código instalado: %1$d · Candidato: %2$d</string>
+    <string name="nexus_update_no_install">Sin descargas, instalaciones ni eliminación de datos automáticas. Compara SHA-256 con una fuente confiable independiente.</string>
 </resources>

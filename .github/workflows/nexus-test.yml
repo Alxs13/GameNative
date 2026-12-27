@@ -1,7 +1,7 @@
 name: NEXUS test APK
 on:
   push:
-    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud, nexus-integrated, nexus-studio]
+    branches: [nexus-dev, nexus-ui, nexus-engine-manager, nexus-performance-manager, nexus-intelligence, nexus-deals, nexus-connect, nexus-cloud, nexus-integrated, nexus-studio, nexus-update-center]
     paths:
       - 'app/**'
       - 'tools/build-nexus-test.sh'
@@ -53,6 +53,7 @@ jobs:
             --tests 'app.gamenative.deals.NexusDealTest' \
             --tests 'app.gamenative.connect.NexusRemoteServiceTest' \
             --tests 'app.gamenative.inputcontrols.NexusStudioSearchTest' \
+            --tests 'app.gamenative.update.NexusUpdatePolicyTest' \
             --tests 'app.gamenative.utils.CloudSaveBackupManagerTest'
       - name: Verify APK
         run: |

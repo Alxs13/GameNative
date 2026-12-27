@@ -30,6 +30,14 @@ fun SettingsGroupInfo() {
         var askForTip by rememberSaveable { mutableStateOf(!PrefManager.tipped) }
         var showLibrariesDialog by rememberSaveable { mutableStateOf(false) }
         var showSupporters by rememberSaveable { mutableStateOf(false) }
+        var showNexusUpdate by rememberSaveable { mutableStateOf(false) }
+        if (showNexusUpdate) app.gamenative.ui.component.dialog.NexusUpdateDialog(onDismiss = { showNexusUpdate = false })
+        SettingsMenuLink(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.nexus_update_title)) },
+            subtitle = { Text(stringResource(R.string.nexus_update_subtitle)) },
+            onClick = { showNexusUpdate = true },
+        )
 
         LibrariesDialog(
             visible = showLibrariesDialog,

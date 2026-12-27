@@ -3910,4 +3910,17 @@
     <string name="nexus_studio_count">%1$d of %2$d profiles</string>
     <string name="nexus_studio_reset">Clear filters</string>
     <string name="nexus_studio_no_match">No profiles match these filters.</string>
+    <string name="nexus_update_title">NEXUS Update Center</string>
+    <string name="nexus_update_subtitle">Inspect a downloaded APK before updating</string>
+    <string name="nexus_update_note">Select a local APK, not a ZIP. This check compares package, version and reported signing certificates. It does not replace Android installation verification.</string>
+    <string name="nexus_update_choose">Select APK</string>
+    <string name="nexus_update_failed">Unable to inspect this APK. Check its format, size and available space.</string>
+    <string name="nexus_update_wrong_package">Different application package. Do not install as an update.</string>
+    <string name="nexus_update_unknown_signer">Signing information unavailable.</string>
+    <string name="nexus_update_signer_mismatch">Signing certificate mismatch. Do not uninstall your current app to resolve this.</string>
+    <string name="nexus_update_downgrade">Older version detected. Downgrade not recommended.</string>
+    <string name="nexus_update_same">Same version code and matching reported signer. No newer version established.</string>
+    <string name="nexus_update_newer">Higher version code and matching reported signer. Android must still verify installation.</string>
+    <string name="nexus_update_versions">Installed version code: %1$d · Candidate: %2$d</string>
+    <string name="nexus_update_no_install">No automatic download, installation or data removal. SHA-256 must be compared with a separately trusted source.</string>
 </resources>
